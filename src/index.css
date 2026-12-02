@@ -86,6 +86,22 @@
   --header-h: 3.75rem;
 }
 
+/* Tutor mode: the app shell (AppLayout sets data-app-mode) swaps the teal accent for amber,
+   so the mode is obvious from the page itself. Derived tokens are re-declared so they recompute
+   from the new base inside this subtree. */
+@media not (forced-colors: active) {
+  [data-app-mode="tutor"] {
+    --brand-base: #b45309;
+    --brand-light: #fcd34d;
+    --brand: var(--brand-base);
+    --brand-hover: color-mix(in oklab, var(--brand-base), black 20%);
+    --brand-ink: light-dark(color-mix(in oklab, var(--brand-base), black 22%), var(--brand-light));
+    --brand-soft: light-dark(color-mix(in oklab, var(--brand-base) 12%, transparent), color-mix(in oklab, var(--brand-base) 24%, transparent));
+    --brand-line: light-dark(color-mix(in oklab, var(--brand-base) 40%, transparent), color-mix(in oklab, var(--brand-light) 45%, transparent));
+    --focus: light-dark(#92400e, var(--brand-light));
+  }
+}
+
 /* Forced colours: map tokens to system colours */
 @media (forced-colors: active) {
   :root {
@@ -451,7 +467,7 @@
     transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   }
   .nav-link:hover { background: var(--surface-3); color: var(--text); }
-  .nav-link[aria-current="page"] { background: var(--brand-soft); color: var(--brand-ink); }
+  .nav-link[aria-current="page"], .nav-link[aria-current="location"] { background: var(--brand-soft); color: var(--brand-ink); }
   .tab-link {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem;
     flex: 1; min-inline-size: 0; min-block-size: var(--nav-h); padding: 0.35rem 0.25rem;
@@ -533,6 +549,10 @@
 @media (max-width: 48rem) {
   [data-admin] :is(button, [role="button"]) { min-block-size: 2.75rem; min-inline-size: 2.75rem; }
 }
+
+/* In-page anchors: the section you were sent to is marked until you navigate elsewhere */
+section[id]:target > h2 { width: fit-content; border-radius: var(--radius-md); box-shadow: -0.5rem 0 0 var(--brand-soft), 0.5rem 0 0 var(--brand-soft); background: var(--brand-soft); animation: target-flash 2.4s var(--ease-out); }
+@keyframes target-flash { 0% { background: var(--brand-line); box-shadow: -0.5rem 0 0 var(--brand-line), 0.5rem 0 0 var(--brand-line); } }
 
 /* ---------- Animations ---------- */
 @keyframes shimmer { to { background-position: -220% 0; } }

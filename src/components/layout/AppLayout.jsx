@@ -50,7 +50,7 @@ export default function AppLayout({ children }) {
   const tabItems = navItems.filter((n) => !n.desktopOnly);
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]">
+    <div data-app-mode={isTutorMode ? "tutor" : "student"} className="min-h-dvh md:grid md:grid-cols-[15.5rem_minmax(0,1fr)]">
       <a href="#main" className="sr-only-focusable btn btn-primary fixed start-3 top-3 z-[70]">Skip to content</a>
       <div className="scroll-progress" aria-hidden="true" />
 

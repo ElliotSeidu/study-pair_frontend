@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Menu, ArrowRight, LogIn, X } from "lucide-react";
 import Logo from "../Logo";
@@ -19,6 +20,17 @@ export default function PublicLayout({ children, anchors = [] }) {
   const cta = isAuthenticated ? { to: workspacePath, label: "Go to workspace", icon: ArrowRight } : { to: "/sign-in", label: "Sign in", icon: LogIn };
   const CtaIcon = cta.icon;
 
+  // In-page anchor links: remember which one was used so the nav shows where you are.
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const closeMenu = () => document.getElementById("public-menu")?.hidePopover?.();
+  // Pages with anchors (the landing page) show those instead of repeating the footer links.
+  const links = anchors.length === 0;
+
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only-focusable btn btn-primary fixed start-3 top-3 z-[70]">Skip to content</a>
@@ -29,9 +41,9 @@ export default function PublicLayout({ children, anchors = [] }) {
 
           <nav aria-label="Primary" className="ms-8 hidden items-center gap-1 lg:flex">
             {anchors.map(({ href, label }) => (
-              <a key={href} href={href} className="nav-link">{label}</a>
+              <a key={href} href={href} className="nav-link" aria-current={hash === href ? "location" : undefined} onClick={() => setHash(href)}>{label}</a>
             ))}
-            {PUBLIC_LINKS.map(({ to, label }) => (
+            {links && PUBLIC_LINKS.map(({ to, label }) => (
               <NavLink key={to} to={to} viewTransition className="nav-link">{label}</NavLink>
             ))}
           </nav>
@@ -53,9 +65,9 @@ export default function PublicLayout({ children, anchors = [] }) {
               </div>
               <nav aria-label="Mobile" className="flex flex-col gap-1 p-2">
                 {anchors.map(({ href, label }) => (
-                  <a key={href} href={href} className="nav-link" onClick={() => document.getElementById("public-menu")?.hidePopover?.()}>{label}</a>
+                  <a key={href} href={href} className="nav-link" aria-current={hash === href ? "location" : undefined} onClick={() => { setHash(href); closeMenu(); }}>{label}</a>
                 ))}
-                {PUBLIC_LINKS.map(({ to, label }) => (
+                {links && PUBLIC_LINKS.map(({ to, label }) => (
                   <NavLink key={to} to={to} viewTransition className="nav-link" onClick={() => document.getElementById("public-menu")?.hidePopover?.()}>{label}</NavLink>
                 ))}
                 <Link to={cta.to} viewTransition className="btn btn-primary mt-1 no-underline" onClick={() => document.getElementById("public-menu")?.hidePopover?.()}>

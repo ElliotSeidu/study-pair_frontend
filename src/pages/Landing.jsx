@@ -73,6 +73,8 @@ const faqs = [
 const ANCHORS = [
   { href: "#how", label: "How it works" },
   { href: "#features", label: "Features" },
+  { href: "#trust", label: "Trust" },
+  { href: "#courses", label: "Courses" },
   { href: "#faq", label: "FAQ" },
 ];
 
