@@ -25,10 +25,10 @@ export default function Contact() {
       <div className="mx-auto max-w-[1100px] px-4 py-12 md:px-8 md:py-16 animate-fade-up">
         {/* Header */}
         <div className="mb-12 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-student-teal/30 bg-student-teal/10 px-4 py-1 text-xs font-semibold uppercase tracking-wider text-student-teal dark:text-primary-fixed-dim">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-student-teal/30 bg-student-teal/10 px-4 py-1 text-xs font-semibold uppercase tracking-wider text-brand-ink dark:text-primary-fixed-dim">
             <Mail className="h-3.5 w-3.5" /> Support &amp; Feedback
           </span>
-          <h1 className="mt-4 font-display text-4xl font-extrabold text-on-surface dark:text-white md:text-5xl">
+          <h1 className="mt-4 font-display text-4xl font-bold text-on-surface dark:text-white md:text-5xl">
             We'd love to hear from you
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-lg text-on-surface-variant dark:text-ink-2">
@@ -46,7 +46,7 @@ export default function Contact() {
 
               <div className="space-y-5">
                 <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-student-teal/10 text-student-teal dark:text-primary-fixed-dim">
+                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-student-teal/10 text-brand-ink dark:text-primary-fixed-dim">
                     <Mail className="h-5 w-5" />
                   </div>
                   <div>
@@ -77,7 +77,7 @@ export default function Contact() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-tutor-purple/10 text-tutor-purple">
+                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-student-teal/10 text-brand-ink">
                     <MapPin className="h-5 w-5" />
                   </div>
                   <div>
@@ -95,7 +95,7 @@ export default function Contact() {
             {/* Quick Tips */}
             <div className="rounded-2xl border border-outline-variant/40 bg-surface-container-low p-6 dark:border-white/5 dark:bg-white/5">
               <div className="flex items-center gap-2 font-semibold text-sm text-on-surface dark:text-white mb-2">
-                <HelpCircle className="h-4 w-4 text-student-teal dark:text-primary-fixed-dim" />
+                <HelpCircle className="h-4 w-4 text-brand-ink dark:text-primary-fixed-dim" />
                 Frequently Asked
               </div>
               <p className="text-xs text-on-surface-variant dark:text-ink-2 leading-relaxed">

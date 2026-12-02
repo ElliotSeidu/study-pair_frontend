@@ -53,7 +53,7 @@ export default function BrowseTutors() {
     <AppLayout>
       <div className="animate-fade-up">
         <header className="mb-6">
-          <h1 className="text-h1 font-extrabold">Find a tutor</h1>
+          <h1 className="text-h1 font-bold">Find a tutor</h1>
           <p className="mt-1.5 max-w-[56ch] text-ink-2">Peers who have aced your courses, ready to help you do the same.</p>
         </header>
 

@@ -47,8 +47,8 @@ const INITIAL_STATS = [
         value: "85",
         change: "+2.1%",
         icon: Award,
-        color: "text-tutor-purple",
-        bg: "bg-tutor-purple/10",
+        color: "text-student-teal",
+        bg: "bg-student-teal/10",
     },
     {
         label: "Sessions Today",
@@ -653,7 +653,7 @@ export default function AdminDashboard() {
                                                     <span
                                                         className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                                                             u.role === "Tutor"
-                                                                ? "bg-tutor-purple/15 text-tutor-purple dark:bg-tutor-purple/25 dark:text-purple-300"
+                                                                ? "bg-student-teal/15 text-student-teal dark:bg-student-teal/25 dark:text-primary-fixed-dim"
                                                                 : "bg-student-teal/15 text-student-teal dark:bg-student-teal/25 dark:text-primary-fixed-dim"
                                                         }`}
                                                     >

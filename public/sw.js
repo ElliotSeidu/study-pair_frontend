@@ -10,9 +10,7 @@ const ASSETS_TO_CACHE = [
   "/favicon.svg",
   "/icon.svg",
   "/icon-192.png",
-  "/manifest.webmanifest",
-  "/fonts/display.woff2",
-  "/fonts/body.woff2"
+  "/manifest.webmanifest"
 ];
 
 // Install: Cache core assets and activate immediately

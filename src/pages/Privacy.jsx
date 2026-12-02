@@ -7,10 +7,10 @@ export default function Privacy() {
       <div className="mx-auto max-w-[900px] px-4 py-12 md:px-8 md:py-16 animate-fade-up">
         {/* Header */}
         <div className="mb-12 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-student-teal/30 bg-student-teal/10 px-4 py-1 text-xs font-semibold uppercase tracking-wider text-student-teal dark:text-primary-fixed-dim">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-student-teal/30 bg-student-teal/10 px-4 py-1 text-xs font-semibold uppercase tracking-wider text-brand-ink dark:text-primary-fixed-dim">
             <Shield className="h-3.5 w-3.5" /> Privacy &amp; Data Security
           </span>
-          <h1 className="mt-4 font-display text-4xl font-extrabold text-on-surface dark:text-white md:text-5xl">
+          <h1 className="mt-4 font-display text-4xl font-bold text-on-surface dark:text-white md:text-5xl">
             Privacy Policy
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-sm text-on-surface-variant dark:text-ink-2">
@@ -22,7 +22,7 @@ export default function Privacy() {
         <div className="space-y-8 text-on-surface dark:text-ink">
           <section className="rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-6 shadow-xs dark:border-white/10 dark:bg-dark-surface">
             <h2 className="flex items-center gap-2 font-display text-xl font-bold text-on-surface dark:text-white mb-3">
-              <FileText className="h-5 w-5 text-student-teal dark:text-primary-fixed-dim" />
+              <FileText className="h-5 w-5 text-brand-ink dark:text-primary-fixed-dim" />
               1. Information We Collect
             </h2>
             <p className="text-sm leading-relaxed text-on-surface-variant dark:text-ink-2">
@@ -38,7 +38,7 @@ export default function Privacy() {
 
           <section className="rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-6 shadow-xs dark:border-white/10 dark:bg-dark-surface">
             <h2 className="flex items-center gap-2 font-display text-xl font-bold text-on-surface dark:text-white mb-3">
-              <Eye className="h-5 w-5 text-tutor-purple" />
+              <Eye className="h-5 w-5 text-brand-ink" />
               2. How We Use and Share Information
             </h2>
             <p className="text-sm leading-relaxed text-on-surface-variant dark:text-ink-2">
@@ -72,7 +72,7 @@ export default function Privacy() {
             </h2>
             <p className="text-sm leading-relaxed text-on-surface-variant dark:text-ink-2">
               For any questions regarding your data, account deactivation, or privacy requests, please contact us at{" "}
-              <a href="mailto:privacy@studypair.knust.edu.gh" className="font-semibold text-student-teal underline dark:text-primary-fixed-dim">
+              <a href="mailto:privacy@studypair.knust.edu.gh" className="font-semibold text-brand-ink underline dark:text-primary-fixed-dim">
                 privacy@studypair.knust.edu.gh
               </a>
               .

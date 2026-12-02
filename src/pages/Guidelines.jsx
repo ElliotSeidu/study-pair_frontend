@@ -7,15 +7,15 @@ export default function Guidelines() {
       icon: BookCheck,
       title: "1. Academic Integrity First",
       desc: "StudyPair is designed for collaborative learning, concept revision, and peer problem-solving. Tutors must guide students to understand concepts—never complete graded assignments, tests, or quizzes on behalf of another student.",
-      color: "text-student-teal",
+      color: "text-brand-ink",
       bg: "bg-student-teal/10",
     },
     {
       icon: Clock,
       title: "2. Punctuality and Reliability",
       desc: "Respect each other's time. Arrive on time for scheduled 1-on-1 or group sessions. If you cannot make a session due to unexpected campus conflicts, provide at least 2 hours advance notice via WhatsApp.",
-      color: "text-tutor-purple",
-      bg: "bg-tutor-purple/10",
+      color: "text-brand-ink",
+      bg: "bg-student-teal/10",
     },
     {
       icon: MapPin,
@@ -52,10 +52,10 @@ export default function Guidelines() {
       <div className="mx-auto max-w-[960px] px-4 py-12 md:px-8 md:py-16 animate-fade-up">
         {/* Header */}
         <div className="mb-12 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-student-teal/30 bg-student-teal/10 px-4 py-1 text-xs font-semibold uppercase tracking-wider text-student-teal dark:text-primary-fixed-dim">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-student-teal/30 bg-student-teal/10 px-4 py-1 text-xs font-semibold uppercase tracking-wider text-brand-ink dark:text-primary-fixed-dim">
             <BookCheck className="h-3.5 w-3.5" /> Community Standards
           </span>
-          <h1 className="mt-4 font-display text-4xl font-extrabold text-on-surface dark:text-white md:text-5xl">
+          <h1 className="mt-4 font-display text-4xl font-bold text-on-surface dark:text-white md:text-5xl">
             Community Guidelines
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-lg text-on-surface-variant dark:text-ink-2">
@@ -92,7 +92,7 @@ export default function Guidelines() {
             <h3 className="font-bold text-on-surface dark:text-white">Need to report a guideline violation?</h3>
             <p className="mt-1 text-sm text-on-surface-variant dark:text-ink-2">
               If you experience or witness behavior that violates these guidelines, please contact our support team immediately at{" "}
-              <a href="mailto:support@studypair.knust.edu.gh" className="font-semibold text-student-teal underline dark:text-primary-fixed-dim">
+              <a href="mailto:support@studypair.knust.edu.gh" className="font-semibold text-brand-ink underline dark:text-primary-fixed-dim">
                 support@studypair.knust.edu.gh
               </a>
               . All reports are handled confidentially.

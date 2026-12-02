@@ -70,7 +70,7 @@ export default function TutorIncomingRequests() {
                 <li key={req.id} className="card grid gap-4 p-4 sm:p-5" style={req.status === "pending" ? { borderColor: "var(--brand-line)" } : undefined}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <Avatar name={req.studentName || "Student"} color={req.avatarColor || "#6d3fd1"} size="sm" />
+                      <Avatar name={req.studentName || "Student"} color={req.avatarColor || "#0E7490"} size="sm" />
                       <div className="min-w-0">
                         <h2 className="truncate font-bold">{req.studentName}</h2>
                         <p className="text-sm font-semibold text-brand-ink">{req.course}</p>

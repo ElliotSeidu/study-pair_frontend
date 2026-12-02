@@ -1,125 +1,335 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PublicLayout from "../components/layout/PublicLayout";
-import { Search, CalendarDays, Users, ArrowRight, Mail, ShieldCheck, Sparkles, TrendingUp, Clock, ChevronDown, Star } from "lucide-react";
-import Avatar from "../components/ui/Avatar";
+import { MOCK_TUTORS } from "../data/tutors";
+import {
+  Search, Users, ArrowRight, Mail, ShieldCheck, HeartHandshake, ChevronDown, GraduationCap,
+  UserPlus, Send, ListChecks, BellRing, ClipboardList, BadgeCheck, BookPlus, Inbox, Smartphone,
+  MessageCircle, XCircle, Eye, BookOpen,
+} from "lucide-react";
 
-const steps = [
-  { icon: Search, title: "Find a course", desc: "Search for the KNUST courses you need help with or want to study together." },
-  { icon: CalendarDays, title: "Book a slot", desc: "Schedule a 1-on-1 session or join an upcoming group slot that fits your timetable." },
-  { icon: Users, title: "Learn together", desc: "Meet on campus or virtually and master concepts with peers who understand the material." },
+const AUDIENCES = [
+  {
+    key: "students",
+    label: "For students",
+    steps: [
+      { icon: UserPlus, title: "Create an account", desc: "Sign up with your @st.knust.edu.gh email and complete your profile." },
+      { icon: Search, title: "Browse tutors by course", desc: "Search by course code, tutor name or level to find a peer who has done the course." },
+      { icon: Send, title: "Send a request", desc: "Open a tutor's profile, pick an open slot and send your request: 1-on-1 or group." },
+      { icon: ListChecks, title: "Track it in My Requests", desc: "See every request as pending, accepted or declined, and cancel one while it is pending." },
+      { icon: BellRing, title: "Get notified", desc: "You are notified when the tutor responds. Once accepted, message them on WhatsApp." },
+    ],
+  },
+  {
+    key: "tutors",
+    label: "For tutors",
+    steps: [
+      { icon: UserPlus, title: "Sign up", desc: "Use the same KNUST account and switch to tutor mode any time." },
+      { icon: ClipboardList, title: "Apply to tutor a course", desc: "Tell us which course you scored well in and why you are qualified." },
+      { icon: BadgeCheck, title: "Wait for admin approval", desc: "An admin reviews your application. You are notified of the decision." },
+      { icon: BookPlus, title: "Add the course", desc: "Courses unlock only from an approved application. Set venue, time and session type." },
+      { icon: Inbox, title: "Accept or decline requests", desc: "Incoming student requests land in one list. Accept the ones that fit your timetable." },
+    ],
+  },
 ];
 
-const whyUs = [
-  { icon: ShieldCheck, title: "KNUST students only", desc: "Every account is verified with a @st.knust.edu.gh email, so you always learn with real peers." },
-  { icon: Sparkles, title: "Peer-to-peer, not paid tuition", desc: "Get help from students who have already aced the course, without private tutoring fees." },
-  { icon: Clock, title: "Fits your timetable", desc: "Book a 1-on-1 slot or drop into a group session, on campus or virtual, whenever it works." },
-  { icon: TrendingUp, title: "Build real experience", desc: "Strong in a course? Tutor it, deepen your own understanding and build a track record." },
+const features = [
+  { icon: HeartHandshake, title: "Peer-to-peer tutoring", desc: "Learn from students who have already taken your course, in 1-on-1 or group sessions." },
+  { icon: GraduationCap, title: "Built around KNUST courses", desc: "Browse by course code and level. Accounts are for KNUST students with a university email." },
+  { icon: ShieldCheck, title: "Tutors are approved first", desc: "A tutor can only list a course after an admin approves their application for it." },
+  { icon: ListChecks, title: "Clear request tracking", desc: "Every request shows its status, and you can cancel it while it is still pending." },
+  { icon: BellRing, title: "Notifications that matter", desc: "In-app updates when a request is accepted or declined, plus optional device notifications." },
+  { icon: Smartphone, title: "Mobile-first and installable", desc: "Made for phones. Install StudyPair to your home screen like an app (PWA)." },
 ];
+
+const trustSteps = [
+  "Tutor applies for a specific course",
+  "Admin reviews the application",
+  "Approved: the course can be added to their offerings",
+  "Students can then find and request them",
+];
+const studentControls = [
+  { icon: XCircle, text: "Cancel any request while it is pending." },
+  { icon: Eye, text: "See the status of every request in one place." },
+  { icon: MessageCircle, text: "Messaging opens only after a tutor accepts your request." },
+  { icon: Mail, text: "Only KNUST email accounts can sign up." },
+];
+
+// Course codes come from the tutor data the app ships with.
+// TODO(content): swap for live course data once an API exists.
+const exampleCourses = [...new Set(MOCK_TUTORS.flatMap((t) => t.tags))].sort();
 
 const faqs = [
-  ["Who can use StudyPair?", "Any KNUST student with an @st.knust.edu.gh email can browse tutors and request sessions."],
-  ["Does it cost anything?", "No. StudyPair is peer-to-peer. Tutors are fellow students, and sessions are arranged between you."],
-  ["How do I become a tutor?", "Switch to tutor mode, apply to teach a course you scored well in, and an admin reviews your application. Once approved you can create the course and open slots."],
-  ["What happens after I request a session?", "Your tutor accepts or declines. When they accept, you can message them on WhatsApp or join the group chat."],
+  ["Who can join StudyPair?", "Any KNUST student with an @st.knust.edu.gh email. You can browse tutors and send requests, and you can also apply to tutor."],
+  ["How do I become a tutor?", "Switch to tutor mode and apply to tutor a course you did well in. Once an admin approves the application, you can add the course and open slots."],
+  ["How does approval work?", "Every tutoring application is reviewed by an admin. You are notified of the decision, and a course can only be added after it is approved."],
+  ["How do requests work?", "Pick an open slot on a tutor's profile and send a request. The tutor accepts or declines, and you can follow it in My Requests. After acceptance you can message them on WhatsApp."],
+  // TODO(content): confirm the official pricing statement before launch.
+  ["Does it cost anything?", "StudyPair is a peer-to-peer platform for KNUST students, and the app itself has no payment features."],
+  ["Can I install it on my phone?", "Yes. In your browser menu choose Install app or Add to Home Screen. StudyPair then opens like a normal app."],
+  ["What about my data and privacy?", "We only ask for what the platform needs to match you with tutors. Read the Privacy Policy for the details."],
 ];
 
-export default function Landing() {
+const ANCHORS = [
+  { href: "#how", label: "How it works" },
+  { href: "#features", label: "Features" },
+  { href: "#faq", label: "FAQ" },
+];
+
+function HowItWorks() {
+  const [active, setActive] = useState("students");
+  const current = AUDIENCES.find((a) => a.key === active);
+  const move = (dir) => {
+    const i = AUDIENCES.findIndex((a) => a.key === active);
+    const next = AUDIENCES[(i + dir + AUDIENCES.length) % AUDIENCES.length].key;
+    setActive(next);
+    requestAnimationFrame(() => document.getElementById(`how-tab-${next}`)?.focus());
+  };
   return (
-    <PublicLayout>
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-20 overflow-x-clip px-4 pb-20 pt-10 md:gap-28 md:px-8 md:pt-16">
+    <section id="how" aria-labelledby="how-title" className="reveal">
+      <h2 id="how-title" className="text-h2 font-bold">How it works</h2>
+      <p className="mt-2 max-w-[56ch] text-ink-2">Two ways in, one account. Pick your track.</p>
+
+      <div role="tablist" aria-label="How it works for" className="tabs mt-6 max-w-sm">
+        {AUDIENCES.map(({ key, label }) => (
+          <button
+            key={key}
+            id={`how-tab-${key}`}
+            role="tab"
+            type="button"
+            aria-selected={active === key}
+            aria-controls={`how-panel-${key}`}
+            tabIndex={active === key ? 0 : -1}
+            onClick={() => setActive(key)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") { e.preventDefault(); move(1); }
+              if (e.key === "ArrowLeft") { e.preventDefault(); move(-1); }
+            }}
+            className="tab"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div id={`how-panel-${current.key}`} role="tabpanel" aria-labelledby={`how-tab-${current.key}`} className="steps-wrap mt-8">
+        <ol className="steps">
+          {current.steps.map(({ icon: Icon, title, desc }, i) => (
+            <li key={title} className="step">
+              <span className="step-badge"><Icon aria-hidden="true" /></span>
+              <p className="step-num">Step {i + 1}</p>
+              <div className="step-body">
+                <h3 className="text-lg font-bold">{title}</h3>
+                <p className="mt-1 text-ink-2">{desc}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+export default function Landing() {
+  // Scroll-driven reveals and the hero float start only after real user input (keeps the initial load light).
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    const events = ["wheel", "touchstart", "keydown", "pointerdown"];
+    const on = () => { root.dataset.reveal = "1"; setMoving(true); events.forEach((e) => window.removeEventListener(e, on)); };
+    events.forEach((e) => window.addEventListener(e, on, { passive: true }));
+    return () => { events.forEach((e) => window.removeEventListener(e, on)); delete root.dataset.reveal; };
+  }, []);
+
+  return (
+    <PublicLayout anchors={ANCHORS}>
+      <div data-motion={moving ? "on" : "off"} className="mx-auto flex w-full max-w-[1280px] flex-col gap-20 overflow-x-clip px-4 py-8 md:gap-28 md:px-8 md:py-12">
         {/* Hero */}
-        <section className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" aria-labelledby="hero-title">
-          <div className="flex flex-col items-start gap-6">
-            <p className="pill pill-brand"><span className="size-2 rounded-full bg-brand" aria-hidden="true" /> Academic synergy at KNUST</p>
-            <h1 id="hero-title" className="text-display font-extrabold">
-              Find a study partner, <span className="text-brand-ink">master your courses.</span>
+        <section className="flex flex-col items-center gap-12 md:flex-row md:justify-between">
+          <div className="flex max-w-2xl flex-1 flex-col gap-6 animate-fade-up">
+            <div className="flex w-fit items-center gap-2 rounded-full border border-outline-variant/60 bg-surface-container-low px-4 py-1.5 dark:border-white/10 dark:bg-white/5">
+              <span className="h-2 w-2 rounded-full bg-student-teal" />
+              <span className="text-sm font-medium text-on-surface-variant dark:text-ink-2">
+                Academic Synergy at KNUST
+              </span>
+            </div>
+
+            <h1 className="font-display text-4xl font-bold leading-tight text-on-surface dark:text-white md:text-5xl md:leading-[1.1]">
+              Find a study partner,
+              <br />
+              <span className="text-student-teal dark:text-primary-fixed-dim">master your courses.</span>
             </h1>
-            <p className="max-w-[48ch] text-lg text-ink-2">
-              Get 1-on-1 help or join group sessions with peers who have been there before. Exclusive to KNUST students.
+
+            <p className="text-lg leading-relaxed text-on-surface-variant dark:text-ink-2">
+              Get 1-on-1 help or join group sessions with peers who have been there before.
+              Exclusive to KNUST students.
             </p>
-            <div className="flex w-full flex-col gap-2 sm:w-auto">
-              <Link to="/sign-in" viewTransition className="btn btn-primary min-h-14 px-7 text-lg no-underline">
-                <Mail aria-hidden="true" /> Sign in with KNUST email <ArrowRight aria-hidden="true" />
+
+            <div className="pt-2">
+              <Link
+                to="/sign-in"
+                className="group flex w-full sm:w-fit items-center justify-center gap-3 rounded-xl bg-student-teal px-8 py-4 text-lg
+                  font-medium text-white shadow-sm transition-all duration-150 hover:bg-primary active:scale-95"
+              >
+                <Mail className="h-5 w-5" />
+                Sign In with KNUST Email
+                <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
-              <p className="text-sm text-ink-3">Requires an @st.knust.edu.gh address</p>
+              <p className="ml-2 mt-3 text-xs font-semibold uppercase tracking-wide text-outline dark:text-ink-3">
+                Requires @st.knust.edu.gh
+              </p>
             </div>
           </div>
 
-          {/* Product preview */}
-          <div className="relative mx-auto w-full max-w-md" aria-hidden="true">
-            <div className="pointer-events-none absolute -inset-8 -z-10 rounded-full bg-brand-soft blur-3xl" />
-            <div className="card grid gap-3 p-4 shadow-[var(--shadow-float)]">
-              <div className="flex items-center gap-3">
-                <Avatar name="Kwame Mensah" color="#0E7490" />
-                <div>
-                  <p className="font-bold leading-tight">Kwame Mensah</p>
-                  <p className="text-sm text-ink-2">Computer Engineering · Level 300</p>
-                  <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold"><Star className="fill-current text-warn" /> 4.9</p>
+          {/* Floating cards visual */}
+          <div className="relative flex h-[360px] w-full flex-1 items-center justify-center overflow-hidden md:h-[480px]">
+            <div className="absolute inset-0 z-[-1] rounded-full bg-student-teal/5 blur-3xl dark:bg-student-teal/10" />
+
+            <div className="relative aspect-square w-full max-w-sm">
+              <div
+                className="absolute right-0 top-[5%] z-10 w-52 sm:w-60 rotate-3 rounded-2xl border border-white/60 bg-white/70
+                  p-4 shadow-lg backdrop-blur-md transition-transform duration-300 hover:rotate-0 animate-float
+                  dark:border-white/10 dark:bg-dark-surface/80"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">
+                    <GraduationCap className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-on-surface dark:text-white">CS 311 Tutoring</p>
+                    <p className="text-xs text-on-surface-variant dark:text-ink-3">Today, 2:00 PM</p>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="rounded-full bg-status-confirmed/10 px-2 py-1 text-xs font-semibold text-status-confirmed">
+                    Confirmed
+                  </span>
+                  <div className="flex -space-x-2">
+                    <div className="h-6 w-6 rounded-full border-2 border-white bg-student-teal dark:border-dark-surface" />
+                    <div className="h-6 w-6 rounded-full border-2 border-white bg-student-teal dark:border-dark-surface" />
+                  </div>
                 </div>
               </div>
-              <div className="flex gap-2"><span className="chip">MATH 151</span><span className="chip">COE 157</span></div>
-              <div className="flex items-center justify-between border-t border-line pt-3">
-                <p className="text-sm font-semibold text-success">4 slots open</p>
-                <span className="btn btn-primary btn-sm">View tutor</span>
+
+              <div
+                className="absolute bottom-[10%] left-0 z-20 w-48 sm:w-52 -rotate-2 rounded-2xl border border-white/60 bg-white/70
+                  p-4 shadow-lg backdrop-blur-md transition-transform duration-300 hover:rotate-0 animate-float
+                  dark:border-white/10 dark:bg-dark-surface/80"
+                style={{ animationDelay: "1s" }}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-container-high text-primary dark:bg-white/10 dark:text-primary-fixed-dim">
+                    <Users className="h-5 w-5" />
+                  </div>
+                  <span className="text-xs text-outline dark:text-ink-3">Just now</span>
+                </div>
+                <p className="mt-2 text-sm font-medium text-on-surface dark:text-white">Math 251 Request</p>
+                <p className="text-xs text-on-surface-variant dark:text-ink-3">Looking for study partner</p>
               </div>
-            </div>
-            <div className="card mt-3 ms-8 flex items-center justify-between gap-3 p-4">
-              <div>
-                <p className="font-bold">MATH 151</p>
-                <p className="text-sm text-ink-2">Monday, 09:00 AM</p>
+
+              <div
+                className="absolute left-[30%] top-[35%] z-0 flex h-24 w-24 sm:h-28 sm:w-28 rotate-6 flex-col items-center justify-center
+                  gap-2 rounded-2xl border border-white/60 bg-white/70 shadow-lg backdrop-blur-md
+                  transition-transform duration-300 hover:rotate-0 animate-float
+                  dark:border-white/10 dark:bg-dark-surface/80"
+                style={{ animationDelay: "2s" }}
+              >
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-fixed text-student-teal dark:bg-student-teal/20 dark:text-student-teal">
+                  <Users className="h-5 w-5" />
+                </div>
+                <span className="text-xs text-on-surface dark:text-ink-2">Peer Chat</span>
               </div>
-              <span className="pill pill-accepted">Accepted</span>
             </div>
           </div>
         </section>
 
-        {/* How it works */}
-        <section aria-labelledby="how-title">
-          <h2 id="how-title" className="text-h2 font-bold">How it works</h2>
-          <ol className="snap-row mt-6 md:grid md:grid-cols-3 md:overflow-visible">
-            {steps.map(({ icon: Icon, title, desc }, i) => (
-              <li key={title} className="card w-[80%] max-w-sm p-5 sm:w-[60%] md:w-auto md:max-w-none">
-                <span className="grid size-12 place-items-center rounded-xl bg-brand-soft text-xl text-brand-ink"><Icon aria-hidden="true" /></span>
-                <h3 className="mt-4 text-h3 font-bold">{i + 1}. {title}</h3>
-                <p className="mt-2 text-ink-2">{desc}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <HowItWorks />
 
-        {/* Why */}
-        <section aria-labelledby="why-title">
-          <h2 id="why-title" className="text-h2 font-bold">Why StudyPair</h2>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-            {whyUs.map(({ icon: Icon, title, desc }) => (
-              <li key={title} className="card flex gap-4 p-5">
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-soft text-xl text-brand-ink"><Icon aria-hidden="true" /></span>
-                <div>
+        {/* Features */}
+        <section id="features" aria-labelledby="features-title" className="reveal">
+          <h2 id="features-title" className="text-h2 font-bold">Why StudyPair</h2>
+          <p className="mt-2 max-w-[56ch] text-ink-2">Not a generic tutoring app. A platform made for your courses, your campus and your peers.</p>
+          <div className="cq-grid mt-6">
+            <ul>
+              {features.map(({ icon: Icon, title, desc }) => (
+                <li key={title} className="card flex flex-col gap-3 p-5">
+                  <span className="grid size-12 place-items-center rounded-xl bg-brand-soft text-xl text-brand-ink"><Icon aria-hidden="true" /></span>
                   <h3 className="text-lg font-bold">{title}</h3>
-                  <p className="mt-1 text-ink-2">{desc}</p>
-                </div>
+                  <p className="text-ink-2">{desc}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Trust */}
+        <section id="trust" aria-labelledby="trust-title" className="reveal">
+          <h2 id="trust-title" className="text-h2 font-bold">Trust and quality</h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="card p-5 md:p-6">
+              <h3 className="flex items-center gap-2 text-lg font-bold"><BadgeCheck aria-hidden="true" className="text-brand-ink" /> How tutors are vetted</h3>
+              <ol className="mt-4 grid gap-3">
+                {trustSteps.map((t, i) => (
+                  <li key={t} className="flex items-start gap-3">
+                    <span className="tnum grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand-ink">{i + 1}</span>
+                    <span className="text-ink-2">{t}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="card p-5 md:p-6">
+              <h3 className="flex items-center gap-2 text-lg font-bold"><ShieldCheck aria-hidden="true" className="text-brand-ink" /> You stay in control</h3>
+              <ul className="mt-4 grid gap-3">
+                {studentControls.map(({ icon: Icon, text }) => (
+                  <li key={text} className="flex items-start gap-3">
+                    <Icon aria-hidden="true" className="mt-0.5 shrink-0 text-brand-ink" />
+                    <span className="text-ink-2">{text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* Courses preview */}
+        <section id="courses" aria-labelledby="courses-title" className="reveal">
+          <h2 id="courses-title" className="text-h2 font-bold">Courses you can find help with</h2>
+          <p className="mt-2 text-ink-2">Example courses from the tutors currently listed. Sign in to see who teaches each one.</p>
+          <ul className="snap-row mt-6" aria-label="Example courses">
+            {exampleCourses.map((code) => (
+              <li key={code}>
+                <Link to="/sign-in" className="card flex min-h-14 items-center gap-2.5 px-4 py-3 font-semibold no-underline hover:border-line-strong">
+                  <BookOpen aria-hidden="true" className="text-brand-ink" /> {code}
+                </Link>
               </li>
             ))}
           </ul>
         </section>
 
         {/* FAQ: native exclusive accordion */}
-        <section aria-labelledby="faq-title" className="mx-auto w-full max-w-3xl">
-          <h2 id="faq-title" className="text-h2 font-bold">Questions</h2>
+        <section id="faq" aria-labelledby="faq-title" className="reveal mx-auto w-full max-w-3xl">
+          <h2 id="faq-title" className="text-h2 font-bold">Frequently asked questions</h2>
           <div className="mt-6 grid gap-3">
             {faqs.map(([q, a]) => (
               <details key={q} name="faq" className="acc">
                 <summary>{q}<ChevronDown aria-hidden="true" /></summary>
-                <p className="acc-body">{a}</p>
+                <p className="acc-body">
+                  {a}{" "}
+                  {q.startsWith("What about my data") && <Link to="/privacy" className="font-semibold text-brand-ink underline underline-offset-2">Privacy Policy</Link>}
+                </p>
               </details>
             ))}
           </div>
         </section>
 
-        <section className="card flex flex-col items-center gap-4 px-6 py-12 text-center">
-          <h2 className="text-h2 font-bold">Ready to study smarter?</h2>
-          <p className="max-w-[44ch] text-ink-2">Join your coursemates on StudyPair and find your study partner today.</p>
-          <Link to="/sign-in" viewTransition className="btn btn-primary no-underline">Get started <ArrowRight aria-hidden="true" /></Link>
+        {/* Final CTA */}
+        <section aria-labelledby="join-title" className="reveal card flex flex-col items-center gap-4 px-6 py-12 text-center">
+          <h2 id="join-title" className="text-h2 font-bold">Ready to study smarter?</h2>
+          <p className="max-w-[48ch] text-ink-2">Join your coursemates on StudyPair, or share what you know and become a tutor.</p>
+          <div className="mt-2 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+            <Link to="/sign-in?tab=signup" className="btn btn-primary no-underline">Create your account <ArrowRight aria-hidden="true" /></Link>
+            <Link to="/sign-in?tab=signup" className="btn btn-outline no-underline"><GraduationCap aria-hidden="true" /> Become a tutor</Link>
+          </div>
         </section>
       </div>
     </PublicLayout>

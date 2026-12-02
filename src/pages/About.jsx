@@ -1,4 +1,4 @@
-import { BookOpen, Users, ShieldCheck, Award, Sparkles, HeartHandshake, ArrowRight } from "lucide-react";
+import { BookOpen, Users, ShieldCheck, Award, HeartHandshake, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import PublicLayout from "../components/layout/PublicLayout";
 
@@ -8,10 +8,10 @@ export default function About() {
       <div className="mx-auto max-w-[1100px] px-4 py-12 md:px-8 md:py-16 animate-fade-up">
         {/* Hero */}
         <div className="mb-16 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-student-teal/30 bg-student-teal/10 px-4 py-1 text-xs font-semibold uppercase tracking-wider text-student-teal dark:text-primary-fixed-dim">
-            <Sparkles className="h-3.5 w-3.5" /> Built for KNUST
+          <span className="inline-flex items-center rounded-full border border-student-teal/30 bg-student-teal/10 px-4 py-1 text-xs font-semibold uppercase tracking-wider text-brand-ink dark:text-primary-fixed-dim">
+            Built for KNUST
           </span>
-          <h1 className="mt-4 font-display text-4xl font-extrabold text-on-surface dark:text-white md:text-5xl">
+          <h1 className="mt-4 font-display text-4xl font-bold text-on-surface dark:text-white md:text-5xl">
             Empowering Peer Learning at KNUST
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-on-surface-variant dark:text-ink-2">
@@ -22,7 +22,7 @@ export default function About() {
         {/* Mission & Vision */}
         <div className="mb-16 grid grid-cols-1 gap-8 md:grid-cols-2">
           <div className="rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-8 shadow-sm dark:border-white/10 dark:bg-dark-surface">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-student-teal/15 text-student-teal dark:text-primary-fixed-dim">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-student-teal/15 text-brand-ink dark:text-primary-fixed-dim">
               <HeartHandshake className="h-6 w-6" />
             </div>
             <h2 className="font-display text-2xl font-bold text-on-surface dark:text-white">
@@ -34,7 +34,7 @@ export default function About() {
           </div>
 
           <div className="rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-8 shadow-sm dark:border-white/10 dark:bg-dark-surface">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-tutor-purple/15 text-tutor-purple">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-student-teal/15 text-brand-ink">
               <Award className="h-6 w-6" />
             </div>
             <h2 className="font-display text-2xl font-bold text-on-surface dark:text-white">
@@ -63,7 +63,7 @@ export default function About() {
             </div>
 
             <div className="rounded-2xl border border-outline-variant/40 bg-surface-container-low p-6 dark:border-white/5 dark:bg-white/5">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-tutor-purple text-white">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-student-teal text-white">
                 <Users className="h-5 w-5" />
               </div>
               <h3 className="font-bold text-lg text-on-surface dark:text-white">1-on-1 & Group Circles</h3>

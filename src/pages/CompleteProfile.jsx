@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { Phone, BookOpen, GraduationCap, ArrowRight, Loader2, CircleAlert } from "lucide-react";
 import FormField from "../components/FormField";
-import ThemeToggle from "../components/ThemeToggle";
+import AuthChrome from "../components/auth/AuthChrome";
 import Logo from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
 
@@ -23,12 +23,12 @@ export default function CompleteProfile() {
   };
 
   return (
-    <main id="main" className="relative grid min-h-dvh place-items-center px-4 py-12">
-      <div className="absolute end-3 top-3"><ThemeToggle /></div>
+    <main id="main" className="relative grid min-h-dvh place-items-center px-4 pb-12 pt-[calc(4.5rem+env(safe-area-inset-top))]">
+      <AuthChrome />
 
       <div className="card animate-fade-up w-full max-w-lg p-6 sm:p-8">
         <div className="mb-6"><Logo size="sm" /></div>
-        <h1 className="text-h1 font-extrabold">Almost there, {user?.fullName?.split(" ")[0]}!</h1>
+        <h1 className="text-h1 font-bold">Almost there, {user?.fullName?.split(" ")[0]}!</h1>
         <p className="mt-2 text-ink-2">Just a few more details to match you with the right tutors.</p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 flex flex-col gap-5" noValidate>

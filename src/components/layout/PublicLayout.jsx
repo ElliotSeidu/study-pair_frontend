@@ -11,7 +11,7 @@ const PUBLIC_LINKS = [
   { to: "/privacy", label: "Privacy" },
 ];
 
-export default function PublicLayout({ children }) {
+export default function PublicLayout({ children, anchors = [] }) {
   const { isAuthenticated, user } = useAuth();
   const isAdmin = user?.role === "admin" || user?.email?.startsWith("admin@");
   const isTutor = user?.role === "tutor";
@@ -27,7 +27,10 @@ export default function PublicLayout({ children }) {
         <div className="mx-auto flex w-full max-w-6xl items-center gap-4 md:px-0">
           <Logo hideTextBelow />
 
-          <nav aria-label="Primary" className="ms-8 hidden items-center gap-1 md:flex">
+          <nav aria-label="Primary" className="ms-8 hidden items-center gap-1 lg:flex">
+            {anchors.map(({ href, label }) => (
+              <a key={href} href={href} className="nav-link">{label}</a>
+            ))}
             {PUBLIC_LINKS.map(({ to, label }) => (
               <NavLink key={to} to={to} viewTransition className="nav-link">{label}</NavLink>
             ))}
@@ -35,12 +38,12 @@ export default function PublicLayout({ children }) {
 
           <div className="ms-auto flex items-center gap-1">
             <ThemeToggle />
-            <Link to={cta.to} viewTransition className="btn btn-primary btn-sm hidden no-underline md:inline-flex">
+            <Link to={cta.to} viewTransition className="btn btn-primary btn-sm hidden no-underline lg:inline-flex">
               <CtaIcon aria-hidden="true" /> {cta.label}
             </Link>
 
             {/* Mobile menu: native popover, no JS state */}
-            <button type="button" popoverTarget="public-menu" className="btn btn-ghost btn-icon md:hidden" aria-label="Open menu" style={{ anchorName: "--public-menu" }}>
+            <button type="button" popoverTarget="public-menu" className="btn btn-ghost btn-icon lg:hidden" aria-label="Open menu" style={{ anchorName: "--public-menu" }}>
               <Menu aria-hidden="true" />
             </button>
             <div id="public-menu" popover="auto" className="panel" data-anchor style={{ positionAnchor: "--public-menu" }} aria-label="Menu">
@@ -49,6 +52,9 @@ export default function PublicLayout({ children }) {
                 <button type="button" popoverTarget="public-menu" popoverTargetAction="hide" className="btn btn-ghost btn-icon -me-2" aria-label="Close menu"><X aria-hidden="true" /></button>
               </div>
               <nav aria-label="Mobile" className="flex flex-col gap-1 p-2">
+                {anchors.map(({ href, label }) => (
+                  <a key={href} href={href} className="nav-link" onClick={() => document.getElementById("public-menu")?.hidePopover?.()}>{label}</a>
+                ))}
                 {PUBLIC_LINKS.map(({ to, label }) => (
                   <NavLink key={to} to={to} viewTransition className="nav-link" onClick={() => document.getElementById("public-menu")?.hidePopover?.()}>{label}</NavLink>
                 ))}
@@ -68,6 +74,7 @@ export default function PublicLayout({ children }) {
           <div className="flex flex-col items-center gap-2 sm:items-start">
             <Logo size="sm" />
             <p className="text-sm text-ink-3">© 2026 StudyPair KNUST. All rights reserved.</p>
+            <a href="mailto:support@studypair.knust.edu.gh" className="text-sm font-semibold text-brand-ink underline underline-offset-2">support@studypair.knust.edu.gh</a>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-2">
             {PUBLIC_LINKS.map(({ to, label }) => (

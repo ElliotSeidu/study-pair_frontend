@@ -98,7 +98,7 @@ export default function TutorDetail() {
         <section className="card animate-fade-up flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:p-6" aria-labelledby="tutor-name">
           <Avatar name={tutor.name} color={tutor.avatarColor} size="lg" style={{ viewTransitionName: "tutor-avatar" }} />
           <div className="min-w-0 flex-1">
-            <h1 id="tutor-name" className="text-h1 font-extrabold">{tutor.name}</h1>
+            <h1 id="tutor-name" className="text-h1 font-bold">{tutor.name}</h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-2">
               <span>{tutor.year}</span>
               <span aria-hidden="true">·</span>

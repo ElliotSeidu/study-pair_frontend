@@ -64,7 +64,7 @@ export default function MyRequests() {
     <AppLayout>
       <div className="animate-fade-up">
         <header className="mb-5">
-          <h1 className="text-h1 font-extrabold">My requests</h1>
+          <h1 className="text-h1 font-bold">My requests</h1>
           <p className="mt-1.5 text-ink-2">Track the sessions you have asked for.</p>
         </header>
 

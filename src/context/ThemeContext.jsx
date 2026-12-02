@@ -1,46 +1,44 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const ThemeContext = createContext(null);
-const KEY = "studypair-theme"; // "dark" | "light"; absent = follow the system
-const THEME_COLORS = { dark: "#000000", light: "#f6f8f8" };
+const KEY = "studypair-theme"; // "light" | "dark"; absent = follow the system
+const THEME_COLORS = { dark: "#000000", light: "#0e7490" };
+const ORDER = ["system", "light", "dark"];
 
 const systemQuery = () => window.matchMedia("(prefers-color-scheme: dark)");
 
-function readOverride() {
+function readChoice() {
   try {
     const v = localStorage.getItem(KEY);
-    return v === "dark" || v === "light" ? v : null;
+    return v === "dark" || v === "light" ? v : "system";
   } catch {
-    return null;
+    return "system";
   }
 }
 
-/** Reflects the override into <meta name="color-scheme">, data-theme (legacy `dark:` utilities) and theme-color. */
-function applyTheme(override, systemDark) {
-  const dark = override ? override === "dark" : systemDark;
+/** Mirrors the choice into <meta name="color-scheme">, data-theme (resolved) and theme-color. */
+function applyTheme(choice, systemDark) {
+  const dark = choice === "system" ? systemDark : choice === "dark";
   const root = document.documentElement;
   const meta = document.querySelector('meta[name="color-scheme"]');
-  if (meta) meta.content = override ?? "light dark";
+  if (meta) meta.content = choice === "system" ? "light dark" : choice;
   root.dataset.theme = dark ? "dark" : "light";
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
-    // With an override the media-query variants are meaningless, so pin both.
-    if (override) m.content = THEME_COLORS[override];
+    if (choice !== "system") m.content = THEME_COLORS[choice];
     else m.content = m.media.includes("dark") ? THEME_COLORS.dark : THEME_COLORS.light;
   });
-  return dark;
 }
 
 export function ThemeProvider({ children }) {
-  const [override, setOverride] = useState(readOverride);
+  const [choice, setChoice] = useState(readChoice);
   const [systemDark, setSystemDark] = useState(() => systemQuery().matches);
-  const isDark = override ? override === "dark" : systemDark;
+  const isDark = choice === "system" ? systemDark : choice === "dark";
 
   useEffect(() => {
     const mq = systemQuery();
     const onChange = (e) => setSystemDark(e.matches);
     mq.addEventListener("change", onChange);
-    // Stay in sync with other tabs
-    const onStorage = (e) => e.key === KEY && setOverride(readOverride());
+    const onStorage = (e) => e.key === KEY && setChoice(readChoice());
     window.addEventListener("storage", onStorage);
     return () => {
       mq.removeEventListener("change", onChange);
@@ -49,24 +47,24 @@ export function ThemeProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    applyTheme(override, systemDark);
-  }, [override, systemDark]);
+    applyTheme(choice, systemDark);
+  }, [choice, systemDark]);
 
-  // Toggle = pick the opposite of what is rendered. If that equals the system
-  // preference we drop the override (follow the system) instead of pinning it.
-  const toggleTheme = useCallback(() => {
-    const target = isDark ? "light" : "dark";
-    const next = target === (systemDark ? "dark" : "light") ? null : target;
+  const setTheme = useCallback((next) => {
     try {
-      if (next) localStorage.setItem(KEY, next);
-      else localStorage.removeItem(KEY);
+      if (next === "system") localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, next);
     } catch {
       /* storage blocked: still apply for this session */
     }
-    setOverride(next);
-  }, [isDark, systemDark]);
+    setChoice(next);
+  }, []);
 
-  const value = useMemo(() => ({ isDark, toggleTheme }), [isDark, toggleTheme]);
+  // system -> light -> dark -> system
+  const cycleTheme = useCallback(() => setTheme(ORDER[(ORDER.indexOf(choice) + 1) % ORDER.length]), [choice, setTheme]);
+  const toggleTheme = useCallback(() => setTheme(isDark ? "light" : "dark"), [isDark, setTheme]);
+
+  const value = useMemo(() => ({ theme: choice, isDark, setTheme, cycleTheme, toggleTheme }), [choice, isDark, setTheme, cycleTheme, toggleTheme]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

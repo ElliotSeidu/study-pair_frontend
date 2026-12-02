@@ -55,7 +55,7 @@ export default function Profile() {
 
         <div className="max-w-xl">
           <div className="card mb-4 flex items-center gap-4 p-4 sm:p-5">
-            <Avatar name={user?.fullName || "User"} color={isTutorMode ? "#6d3fd1" : "#0E7490"} />
+            <Avatar name={user?.fullName || "User"} color={"#0E7490"} />
             <div className="min-w-0">
               <p className="truncate text-lg font-bold">{user?.fullName || "StudyPair User"}</p>
               <p className="mt-1 flex flex-wrap items-center gap-2">

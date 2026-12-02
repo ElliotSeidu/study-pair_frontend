@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
-import { Plus, Trash2, Users, History, Loader2, MapPin, Clock, MessageCircle, Globe, Sparkles, BookOpen, CircleAlert, TriangleAlert, ChevronDown, X } from "lucide-react";
+import { Plus, Trash2, Users, History, Loader2, MapPin, Clock, MessageCircle, Globe, BookOpen, CircleAlert, TriangleAlert, ChevronDown, X } from "lucide-react";
 import AppLayout from "../../components/layout/AppLayout";
 import FormField from "../../components/FormField";
 import EmptyState from "../../components/ui/EmptyState";
@@ -96,8 +96,8 @@ export default function TutorMyCourses() {
 
         {showForm && (
           <div id="course-form" className="card animate-fade-up mb-6 max-w-2xl p-5">
-            <h2 className="mb-5 flex items-center gap-2 text-h3 font-bold">
-              <Sparkles aria-hidden="true" className="text-brand-ink" /> Configure new course offering
+            <h2 className="mb-5 text-h3 font-bold">
+              Configure new course offering
             </h2>
 
             <form onSubmit={handleSubmit(onAddCourse)} noValidate className="flex flex-col gap-5">

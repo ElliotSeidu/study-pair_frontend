@@ -10,38 +10,22 @@
    / @media and has a static fallback.
    ============================================================ */
 
-/* ---------- Fonts: self-hosted, Latin subset, metric-matched fallbacks ---------- */
+/* ---------- Font: Plus Jakarta Sans (one self-hosted variable woff2, Latin subset) ----------
+   Metric-matched fallback (values from @capsizecss/metrics vs Arial) so the swap does not shift layout. */
 @font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("/fonts/display.woff2") format("woff2");
-  font-weight: 200 800;
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  font-weight: 300 800;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Figtree";
-  src: url("/fonts/body.woff2") format("woff2");
-  font-weight: 300 900;
-  font-style: normal;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* Fallbacks tuned to the webfont metrics so the swap does not shift layout */
-@font-face {
-  font-family: "Bricolage Fallback";
+  font-family: "Plus Jakarta Sans Fallback";
   src: local("Arial");
-  size-adjust: 96.5%;
-  ascent-override: 100%;
-  descent-override: 26%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: "Figtree Fallback";
-  src: local("Arial");
-  size-adjust: 101.5%;
-  ascent-override: 95%;
-  descent-override: 25%;
+  size-adjust: 105%;
+  ascent-override: 98.9%;
+  descent-override: 21.1%;
   line-gap-override: 0%;
 }
 
@@ -53,18 +37,18 @@
   &:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
   &:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
 
-  /* One base brand colour; everything else is derived from it. */
+  /* Original palette, recovered from git 4ea7a80 (src/index.css @theme):
+       student-teal #0E7490, primary #005A71, primary-container #D2F0FB, primary-fixed-dim #81D1F0.
+     One base colour; hover, soft and line tints are generated from it with color-mix(). */
   --brand-base: #0e7490;
-  --brand-bright: #4cc3dc; /* static fallback, replaced below where relative colour exists */
-  --accent-base: #6d3fd1; /* tutor mode accent */
-  --accent-bright: #b9a0ff;
+  --brand-light: #81d1f0; /* original primary-fixed-dim: teal tint for text/icons on black */
 
-  --brand: light-dark(var(--brand-base), var(--brand-bright));
-  --brand-hover: light-dark(color-mix(in oklab, var(--brand-base), black 14%), color-mix(in oklab, var(--brand-bright), white 14%));
-  --brand-ink: light-dark(color-mix(in oklab, var(--brand-base), black 22%), var(--brand-bright));
-  --brand-soft: color-mix(in oklab, var(--brand) 14%, transparent);
-  --brand-line: color-mix(in oklab, var(--brand) 38%, transparent);
-  --on-brand: light-dark(#ffffff, #031519);
+  --brand: var(--brand-base);
+  --brand-hover: color-mix(in oklab, var(--brand-base), black 20%);
+  --brand-ink: light-dark(color-mix(in oklab, var(--brand-base), black 22%), var(--brand-light));
+  --brand-soft: light-dark(color-mix(in oklab, var(--brand-base) 12%, transparent), color-mix(in oklab, var(--brand-base) 24%, transparent));
+  --brand-line: light-dark(color-mix(in oklab, var(--brand-base) 40%, transparent), color-mix(in oklab, var(--brand-light) 45%, transparent));
+  --on-brand: #ffffff;
 
   /* Surfaces: true black page, subtle elevation steps */
   --surface-0: light-dark(#f6f8f8, #000000);
@@ -85,7 +69,7 @@
   --warn-soft: color-mix(in oklab, var(--warn) 16%, transparent);
   --danger-soft: color-mix(in oklab, var(--danger) 15%, transparent);
 
-  --focus: light-dark(#0b5f78, #7ddcf2);
+  --focus: light-dark(#0b5f78, var(--brand-light));
   --scrim: light-dark(rgb(8 18 22 / 0.5), rgb(0 0 0 / 0.72));
 
   /* Elevation: hairlines first, shadows only for floating layers */
@@ -100,20 +84,6 @@
 
   --nav-h: 3.5rem; /* mobile bottom tab bar */
   --header-h: 3.75rem;
-}
-
-@supports (color: oklch(from red l c h)) {
-  :root {
-    --brand-bright: color-mix(in oklab, oklch(from var(--brand-base) 0.76 calc(c * 1.3) h), white 8%);
-    --accent-bright: color-mix(in oklab, oklch(from var(--accent-base) 0.8 c h), white 12%);
-  }
-}
-
-/* Tutor mode swaps the accent; mode is set on <html> by TutorModeContext */
-:root[data-mode="tutor"] {
-  --brand-base: var(--accent-base);
-  --brand-bright: var(--accent-bright);
-  --focus: light-dark(#5b2fb8, #cdbcff);
 }
 
 /* Forced colours: map tokens to system colours */
@@ -148,9 +118,8 @@
 
 /* ---------- Tailwind theme (CSS-first) ---------- */
 @theme inline {
-  --font-display: "Bricolage Grotesque", "Bricolage Fallback", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Figtree", "Figtree Fallback", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Figtree", "Figtree Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Fluid type */
   --text-display: clamp(2.25rem, 1.5rem + 3vw, 4rem);
@@ -195,18 +164,14 @@
 
   /* Legacy names (Landing, Admin, Profile, etc.) mapped onto the new tokens so
      screens that have not been rebuilt still follow the theme. */
-  --color-student-teal: var(--brand-ink);
+  --color-student-teal: var(--brand);
   --color-primary: var(--brand-hover);
-  --color-primary-container: var(--brand-soft);
-  --color-on-primary-container: var(--brand-ink);
-  --color-primary-fixed: var(--brand-soft);
-  --color-primary-fixed-dim: var(--brand);
-  --color-on-primary-fixed: var(--surface-2);
-  --color-tutor-purple: light-dark(#6d3fd1, #b9a0ff);
-  --color-secondary: light-dark(#6d3fd1, #b9a0ff);
-  --color-secondary-container: color-mix(in oklab, #6d3fd1 15%, transparent);
+  --color-primary-container: light-dark(#d2f0fb, var(--brand-soft)); /* original */
+  --color-on-primary-container: light-dark(#004d61, var(--brand-light)); /* original */
+  --color-primary-fixed: light-dark(#b9eaff, var(--brand-soft)); /* original */
+  --color-primary-fixed-dim: var(--brand-light);
+  --color-on-primary-fixed: #001f29; /* original */
   --color-on-secondary-container: light-dark(#4b259e, #cdbcff);
-  --color-secondary-fixed: color-mix(in oklab, #6d3fd1 15%, transparent);
   --color-knust-gold: #ffcc00;
   --color-status-pending: var(--warn);
   --color-status-confirmed: var(--success);
@@ -236,7 +201,7 @@
 /* ---------- Base ---------- */
 @layer base {
   html {
-    font-family: var(--font-body);
+    font-family: var(--font-sans);
     background-color: var(--surface-0);
     color: var(--text);
     -webkit-text-size-adjust: 100%;
@@ -251,14 +216,20 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    line-height: 1.55;
+    line-height: 1.6;
+    font-weight: 400;
     background-color: var(--surface-0);
     color: var(--text);
     overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; font-optical-sizing: auto; }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; line-height: 1.15; letter-spacing: -0.01em; }
+  h1 { letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { letter-spacing: -0.015em; line-height: 1.2; }
+  button, input, select, textarea { font: inherit; letter-spacing: inherit; }
+  time, .tnum { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   p, li, blockquote { text-wrap: pretty; }
   img, svg, video { max-width: 100%; }
   svg.lucide { width: 1.25em; height: 1.25em; flex: none; }
@@ -280,7 +251,6 @@
    so it wins over the utilities layer. */
 .bg-student-teal, .bg-primary { color: var(--on-brand); }
 .bg-admin-blue { color: light-dark(#ffffff, #06121f); }
-.bg-tutor-purple, .bg-secondary { color: light-dark(#ffffff, #150a2e); }
 
 /* ---------- Components ---------- */
 @layer components {
@@ -296,7 +266,7 @@
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
     min-block-size: 2.75rem; padding: 0.55rem 1.1rem;
-    font: 600 0.9375rem/1.2 var(--font-body);
+    font: 600 0.9375rem/1.2 var(--font-sans);
     border-radius: var(--radius-lg);
     border: 1px solid transparent;
     text-decoration: none; text-align: center;
@@ -341,7 +311,7 @@
     display: inline-flex; align-items: center; justify-content: center;
     min-block-size: 2.75rem; padding: 0.35rem 1rem; border-radius: 999px;
     border: 1px solid var(--border-strong); background: transparent; color: var(--text-2);
-    font: 600 0.9375rem/1.2 var(--font-body);
+    font: 600 0.9375rem/1.2 var(--font-sans);
     transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   }
   .chip-filter:hover { background: var(--surface-3); color: var(--text); }
@@ -352,7 +322,7 @@
   .field-label { font-size: 0.9375rem; font-weight: 600; color: var(--text); }
   .input {
     inline-size: 100%; min-block-size: 2.875rem;
-    padding: 0.6rem 0.85rem; font: 500 1rem/1.4 var(--font-body); /* 16px: no iOS zoom */
+    padding: 0.6rem 0.85rem; font: 500 1rem/1.4 var(--font-sans); /* 16px: no iOS zoom */
     color: var(--text); background: var(--surface-2);
     border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
     transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
@@ -370,7 +340,7 @@
   .tabs { display: flex; gap: 0.25rem; padding: 0.25rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg); }
   .tab {
     flex: 1; min-block-size: 2.75rem; padding: 0.4rem 0.9rem; border-radius: var(--radius-md);
-    border: 0; background: transparent; color: var(--text-2); font: 600 0.9375rem/1.2 var(--font-body);
+    border: 0; background: transparent; color: var(--text-2); font: 600 0.9375rem/1.2 var(--font-sans);
     transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   }
   .tab[aria-selected="true"] { background: var(--surface-3); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
@@ -526,6 +496,35 @@
   .snap-row::-webkit-scrollbar { display: none; }
   .snap-row > * { scroll-snap-align: start; flex: none; }
 
+  /* Auth pages: toggle lives in page chrome; each page reserves 4.5rem + safe area at the top for it */
+  .auth-chrome {
+    position: absolute; z-index: 20; display: flex; align-items: center; justify-content: flex-end;
+    inset-block-start: max(0.5rem, env(safe-area-inset-top));
+    inset-inline-end: max(0.5rem, env(safe-area-inset-right));
+  }
+  .theme-toggle svg { transition: rotate var(--dur-base) var(--ease-out); }
+
+  /* Landing: numbered steps joined by a line (vertical on phones, horizontal in wide containers) */
+  .steps-wrap { container-type: inline-size; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
+  .step { position: relative; align-content: start; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0 1rem; align-items: start; }
+  .step-badge { grid-row: span 2; position: relative; z-index: 1; display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: 999px; background: var(--surface-1); border: 2px solid var(--brand-line); color: var(--brand-ink); font-size: 1.25rem; }
+  .step::before { content: ""; position: absolute; inset-inline-start: 1.4375rem; inset-block: 3rem -1.5rem; inline-size: 2px; background: var(--brand-line); }
+  .step:last-child::before { display: none; }
+  .step-num { color: var(--brand-ink); font-weight: 700; font-size: 0.875rem; letter-spacing: 0.04em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+  @container (min-width: 60rem) {
+    .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem; }
+    .step { grid-template-columns: minmax(0, 1fr); gap: 0.75rem 0; }
+    .step-badge { grid-row: auto; }
+    .step::before { inset-inline-start: 3rem; inset-block: 1.4375rem auto; inline-size: auto; inset-inline-end: -1.5rem; block-size: 2px; }
+  }
+
+  /* Landing: card grids adapt to their own container, not the viewport */
+  .cq-grid { container-type: inline-size; }
+  .cq-grid > ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  @container (min-width: 38rem) { .cq-grid > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container (min-width: 62rem) { .cq-grid > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
   /* Visually hidden but available to AT */
   .sr-only-focusable:not(:focus):not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
@@ -543,8 +542,22 @@
 @keyframes progress-grow { to { transform: scaleX(1); } }
 @keyframes header-stick { to { border-block-end-color: var(--border); background-color: color-mix(in oklab, var(--surface-0) 94%, transparent); } }
 @keyframes title-reveal { from { opacity: 0; translate: 0 0.4rem; } to { opacity: 1; translate: 0 0; } }
+/* Scroll-driven reveal: content is fully visible without support, without JS and with reduced motion */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* view() timelines are costly to set up, so they are only switched on at the first scroll (see Landing) */
+    html[data-reveal] .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; }
+  }
+}
+/* Below-the-fold landing sections skip rendering work until they approach the viewport */
+@supports (content-visibility: auto) {
+  .reveal { content-visibility: auto; contain-intrinsic-size: auto 36rem; }
+}
+@keyframes reveal { from { translate: 0 1.25rem; } } /* motion only: text is never faded, so content and contrast are unaffected */
 .animate-fade-up { animation: fade-up var(--dur-slow) var(--ease-out) both; }
 .animate-float { animation: float 6s ease-in-out infinite; }
+/* Landing: the floating hero cards sit still during load and start drifting on first input (infinite blurred animations are costly on load) */
+[data-motion="off"] .animate-float { animation: none; }
 
 /* ---------- View transitions (SPA route changes; React Router's `viewTransition` prop) ---------- */
 @supports (view-transition-name: none) {

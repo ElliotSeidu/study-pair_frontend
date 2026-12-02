@@ -20,8 +20,8 @@ export default function NotFound() {
           <Compass aria-hidden="true" className="animate-float" />
         </span>
         <div>
-          <p className="font-display text-6xl font-extrabold text-brand-ink" aria-hidden="true">404</p>
-          <h1 className="mt-2 text-h1 font-extrabold">Page not found</h1>
+          <p className="font-display text-6xl font-bold text-brand-ink" aria-hidden="true">404</p>
+          <h1 className="mt-2 text-h1 font-bold">Page not found</h1>
           <p className="mt-3 text-ink-2">The page you are looking for does not exist, has moved, or the URL may be mistyped.</p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3">
