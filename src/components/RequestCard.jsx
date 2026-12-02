@@ -1,142 +1,88 @@
-import { Clock, User, Users, XCircle, CheckCircle2, MessageCircle, ExternalLink, Info, MapPin } from "lucide-react";
+import { Clock, User, Users, XCircle, CheckCircle2, MessageCircle, ExternalLink, Info, MapPin, Hourglass } from "lucide-react";
 import WhatsAppButton from "./WhatsAppButton";
+import Avatar from "./ui/Avatar";
+import StatusPill from "./ui/StatusPill";
 import { formatWhatsAppGroupLink } from "../lib/whatsapp";
-
-const STATUS_STYLES = {
-  pending: "bg-status-pending/10 text-status-pending border-status-pending/20",
-  confirmed: "bg-status-confirmed/10 text-status-confirmed border-status-confirmed/20",
-  rejected: "bg-status-rejected/10 text-status-rejected border-status-rejected/20",
-  completed: "bg-neutral-gray/10 text-neutral-gray border-neutral-gray/20 dark:text-white/50",
-  cancelled: "bg-neutral-gray/10 text-neutral-gray border-neutral-gray/20 dark:text-white/50",
-};
-
-const STATUS_LABELS = {
-  pending: "Pending Tutor Acceptance",
-  confirmed: "Accepted & Confirmed",
-  rejected: "Declined",
-  completed: "Completed",
-  cancelled: "Cancelled",
-};
 
 export default function RequestCard({ request, onCancel, onViewDetails }) {
   const { course, when, tutorName, tutorColor, tutorPhone, type, status, reason, format, place, whatsappGroupLink } = request;
-  const isDimmed = status === "rejected" || status === "cancelled";
   const isPending = status === "pending";
   const isAccepted = status === "confirmed" || status === "accepted";
   const isGroup = type === "group";
   const TypeIcon = isGroup ? Users : User;
 
   return (
-    <div
-      className={`flex flex-col gap-4 rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm transition-all duration-300
-        dark:border-white/10 dark:bg-dark-surface ${isDimmed ? "opacity-70" : ""}`}
-    >
+    <article className="card req-card" data-status={status} aria-label={`${course} with ${tutorName}`}>
       <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h3 className={`text-lg font-bold text-on-surface dark:text-white ${isDimmed ? "line-through decoration-outline-variant" : ""}`}>
-            {course}
-          </h3>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-on-surface-variant dark:text-white/60">
-            <span className="flex items-center gap-1.5 font-medium">
-              <Clock className="h-3.5 w-3.5" />
-              {when}
-            </span>
+        <div className="min-w-0">
+          <h2 className={`text-h3 font-bold ${status === "cancelled" ? "line-through decoration-ink-3" : ""}`}>{course}</h2>
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-2">
+            <span className="inline-flex items-center gap-1.5"><Clock aria-hidden="true" />{when}</span>
             {place && (
-              <span className="flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-student-teal" />
-                {format === "virtual" ? "Virtual Meeting" : place}
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin aria-hidden="true" />
+                {format === "virtual" ? "Virtual meeting" : place}
               </span>
             )}
+          </p>
+        </div>
+        <StatusPill status={status} />
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <Avatar name={tutorName || "Tutor"} color={tutorColor} size="sm" />
+          <div className="min-w-0">
+            <p className="truncate font-semibold">{tutorName}</p>
+            <p className="text-sm text-ink-3">Tutor</p>
           </div>
         </div>
-        <span className={`whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold ${STATUS_STYLES[status] || STATUS_STYLES.pending}`}>
-          {STATUS_LABELS[status] || status}
+        <span className="chip gap-1.5">
+          <TypeIcon aria-hidden="true" />
+          {isGroup ? "Group" : "1-on-1"}
         </span>
       </div>
 
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div
-            className="flex h-10 w-10 items-center justify-center rounded-full font-bold text-white shadow-xs"
-            style={{ backgroundColor: tutorColor || "#0E7490" }}
-          >
-            {tutorName ? tutorName.split(" ").map((n) => n[0]).join("").slice(0, 2) : "T"}
-          </div>
-          <div className="flex flex-col">
-            <span className="text-sm font-semibold text-on-surface dark:text-white">{tutorName}</span>
-            <span className="text-xs text-on-surface-variant dark:text-white/50">Tutor</span>
-          </div>
-        </div>
-        <div className="flex items-center gap-1.5 rounded-lg bg-surface-container-low px-2.5 py-1 text-on-surface-variant dark:bg-white/5 dark:text-white/70">
-          <TypeIcon className="h-3.5 w-3.5" />
-          <span className="text-xs font-medium">{isGroup ? "Group Session" : "1-on-1"}</span>
-        </div>
-      </div>
-
-      {/* Pending status guidance */}
       {isPending && (
-        <div className="rounded-xl border border-status-pending/20 bg-status-pending/5 p-3 text-xs text-status-pending">
-          ⏳ Tutor has not accepted yet. Messaging will unlock automatically once your request is accepted.
-        </div>
+        <p className="flex items-start gap-2 rounded-lg bg-warn-soft p-3 text-sm text-warn">
+          <Hourglass aria-hidden="true" className="mt-0.5" />
+          <span>Waiting for your tutor. Messaging unlocks as soon as they accept.</span>
+        </p>
+      )}
+      {status === "rejected" && reason && <p className="rounded-lg bg-danger-soft p-3 text-sm text-ink-2">{reason}</p>}
+      {status === "completed" && (
+        <p className="flex items-center gap-1.5 text-sm font-semibold text-success">
+          <CheckCircle2 aria-hidden="true" /> Session completed
+        </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant/50 pt-3 dark:border-white/10">
-        {status === "rejected" && reason ? (
-          <span className="text-xs italic text-on-surface-variant dark:text-white/50">{reason}</span>
-        ) : status === "completed" ? (
-          <span className="flex items-center gap-1.5 text-xs font-medium text-status-confirmed">
-            <CheckCircle2 className="h-4 w-4" /> Session completed
-          </span>
-        ) : (
-          <span />
+      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 sm:justify-end">
+        <button type="button" onClick={() => onViewDetails?.(request)} className="btn btn-secondary btn-sm flex-1 sm:flex-none">
+          <Info aria-hidden="true" /> Details
+        </button>
+
+        {isAccepted && isGroup && whatsappGroupLink && (
+          <a href={formatWhatsAppGroupLink(whatsappGroupLink)} target="_blank" rel="noopener noreferrer" className="btn btn-success btn-sm flex-1 no-underline sm:flex-none">
+            <MessageCircle aria-hidden="true" /> Join WhatsApp group <ExternalLink aria-hidden="true" className="size-[0.9em]" />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
         )}
 
-        <div className="flex flex-wrap items-center gap-2 ml-auto">
-          {/* View Details button */}
-          <button
-            onClick={() => onViewDetails && onViewDetails(request)}
-            type="button"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-outline-variant px-3 py-2 text-xs font-medium text-on-surface transition-colors hover:bg-surface-container-high dark:border-white/10 dark:text-white"
-          >
-            <Info className="h-3.5 w-3.5" />
-            View Details
+        {isAccepted && (!isGroup || !whatsappGroupLink) && tutorPhone && (
+          <WhatsAppButton
+            phone={tutorPhone}
+            message={`Hi ${tutorName}, this is regarding our accepted ${course} session on StudyPair.`}
+            label="Message tutor"
+            className="btn btn-success btn-sm flex-1 no-underline sm:flex-none"
+          />
+        )}
+
+        {isPending && (
+          <button type="button" onClick={() => onCancel?.(request.id)} className="btn btn-danger btn-sm flex-1 sm:flex-none">
+            <XCircle aria-hidden="true" /> Cancel request
           </button>
-
-          {/* Students can only message once accepted */}
-          {isAccepted && isGroup && whatsappGroupLink && (
-            <a
-              href={formatWhatsAppGroupLink(whatsappGroupLink)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-status-confirmed px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-status-confirmed/90"
-            >
-              <MessageCircle className="h-4 w-4" />
-              Join WhatsApp Group
-              <ExternalLink className="h-3 w-3" />
-            </a>
-          )}
-
-          {isAccepted && (!isGroup || !whatsappGroupLink) && tutorPhone && (
-            <WhatsAppButton
-              phone={tutorPhone}
-              message={`Hi ${tutorName}, this is regarding our accepted ${course} session on StudyPair.`}
-              label="Message on WhatsApp"
-              className="flex items-center gap-1.5 rounded-xl bg-status-confirmed px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-status-confirmed/90"
-            />
-          )}
-
-          {/* Cancel button if pending */}
-          {isPending && (
-            <button
-              onClick={() => onCancel(request.id)}
-              className="flex items-center gap-1.5 rounded-xl border border-error/30 px-3 py-2 text-xs font-medium text-error transition-colors hover:bg-error/10"
-            >
-              <XCircle className="h-4 w-4" />
-              Cancel Request
-            </button>
-          )}
-        </div>
+        )}
       </div>
-    </div>
+    </article>
   );
 }

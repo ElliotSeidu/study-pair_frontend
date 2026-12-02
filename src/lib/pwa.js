@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { toast } from "../components/ui/Toast";
 
 let deferredPrompt = null;
 
@@ -76,7 +77,7 @@ export function usePwaInstall() {
 
   const triggerInstall = async () => {
     if (!deferredPrompt) {
-      alert("To install StudyPair on this device, tap your browser's share or menu icon and select 'Add to Home Screen'.");
+      toast.info("To install StudyPair, open your browser's share or menu and choose Add to Home Screen.", 8000);
       return;
     }
 

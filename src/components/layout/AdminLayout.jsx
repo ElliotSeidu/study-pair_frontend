@@ -1,20 +1,11 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import {
-  LayoutDashboard,
-  Users,
-  ClipboardCheck,
-  ShieldAlert,
-  Settings,
-  Menu,
-  X,
-  Bell,
-  ArrowLeft,
-  LogOut,
-} from "lucide-react";
+import { Link } from "react-router-dom";
+import { LayoutDashboard, Users, ClipboardCheck, ShieldAlert, Settings, ArrowLeft, LogOut } from "lucide-react";
 import ThemeToggle from "../ThemeToggle";
 import Logo from "../Logo";
 import SignOutConfirmModal from "../SignOutConfirmModal";
+import NotificationPopover from "../ui/NotificationPopover";
+import { Toaster } from "../ui/Toast";
 import { useAuth } from "../../context/AuthContext";
 
 const ADMIN_NAV = [
@@ -26,246 +17,101 @@ const ADMIN_NAV = [
 ];
 
 const TAB_TITLES = {
-  dashboard: "Dashboard Overview",
-  users: "User Directory & Management",
-  applications: "Tutor Applications",
-  reports: "Flagged Reports & Moderation",
-  settings: "Platform Configuration",
+  dashboard: "Dashboard overview",
+  users: "User directory & management",
+  applications: "Tutor applications",
+  reports: "Flagged reports & moderation",
+  settings: "Platform configuration",
 };
 
 /**
- * badges: { [tabId]: number }  -> counts shown next to sidebar items
- * alerts: [{ id, title, body, tab }] -> items shown in the bell dropdown
+ * badges: { [tabId]: number }  -> counts shown next to nav items
+ * alerts: [{ id, title, body, tab }] -> items shown in the bell popover
  */
 export default function AdminLayout({ children, activeTab = "dashboard", onSelectTab, badges = {}, alerts = [] }) {
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
 
-  const userInitials = user?.fullName?.split(" ").map((n) => n[0]).join("").slice(0, 2) || "AD";
   const userName = user?.fullName || "Admin System";
 
   const handleSignOut = () => {
     setShowSignOutConfirm(false);
-    logout(); // logout() now navigates to /sign-in automatically
+    logout(); // logout() navigates to /sign-in
   };
 
-  const handleTabClick = (tabId) => {
-    if (onSelectTab) {
-      onSelectTab(tabId);
-    }
-    setDrawerOpen(false);
-    setNotifOpen(false);
-  };
+  const select = (tabId) => onSelectTab?.(tabId);
+
+  const alertItems = alerts.map((a) => ({ id: a.id, title: a.title, body: a.body, onSelect: () => select(a.tab) }));
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-surface text-on-surface transition-colors duration-300 dark:bg-dark-bg dark:text-white flex-col md:flex-row">
-      <div
-        className={`fixed inset-0 z-40 bg-black/50 transition-opacity duration-300 md:hidden ${
-          drawerOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
-        onClick={() => setDrawerOpen(false)}
-        aria-hidden={!drawerOpen}
-      />
+    <div className="min-h-dvh md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
+      <a href="#main" className="sr-only-focusable btn btn-primary fixed start-3 top-3 z-[70]">Skip to content</a>
+      <div className="scroll-progress" aria-hidden="true" />
 
-      {/* Non-scrolling Admin Sidebar */}
-      <nav
-        className={`fixed left-0 top-0 z-50 flex h-full w-[280px] flex-col border-r border-surface-container-highest
-          bg-surface p-4 shadow-lg transition-transform duration-300 ease-in-out
-          dark:border-white/10 dark:bg-dark-surface dark:shadow-none
-          md:static md:z-auto md:h-dvh md:translate-x-0 md:shadow-none flex-shrink-0
-          ${drawerOpen ? "translate-x-0" : "-translate-x-full"}`}
-      >
-        {/* Top-left: ONLY Logo & Name */}
-        <div className="mb-4 flex items-center justify-between px-2">
-          <Logo clickable={false} />
-          <button
-            onClick={() => setDrawerOpen(false)}
-            aria-label="Close navigation drawer"
-            className="rounded-full p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high active:opacity-70 dark:text-white/60 dark:hover:bg-white/10 md:hidden"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+      {/* Desktop sidebar */}
+      <aside className="vt-shell-nav sticky top-0 hidden h-dvh flex-col gap-4 border-e border-line bg-surface-0 p-4 md:flex">
+        <div className="px-1 pt-1"><Logo to="/app" /></div>
 
-        {/* Admin Portal Header Badge */}
-        <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-admin-blue/20 bg-admin-blue/10 px-3.5 py-2 text-admin-blue dark:bg-admin-blue/15 dark:text-blue-300">
-          <ShieldAlert className="h-4 w-4 flex-shrink-0" />
-          <div className="flex flex-col">
-            <span className="text-xs font-bold uppercase tracking-wider">Admin Portal</span>
-            <span className="text-[11px] text-on-surface-variant/80 dark:text-white/50">Campus Operations</span>
-          </div>
-        </div>
+        <p className="flex items-center gap-2.5 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5">
+          <ShieldAlert aria-hidden="true" className="text-brand-ink" />
+          <span className="flex flex-col leading-tight">
+            <span className="text-xs font-bold uppercase tracking-wide">Admin portal</span>
+            <span className="text-xs text-ink-3">Campus operations</span>
+          </span>
+        </p>
 
-        {/* Nav Items */}
-        <div className="flex flex-1 flex-col gap-1.5 overflow-y-auto pr-1">
+        <nav aria-label="Admin sections" className="flex flex-1 flex-col gap-1 overflow-y-auto">
           {ADMIN_NAV.map(({ id, label, icon: Icon }) => {
-            const isActive = activeTab === id;
             const count = badges[id] || 0;
             return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => handleTabClick(id)}
-                className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all duration-150 active:opacity-70 ${
-                  isActive
-                    ? "border-l-4 border-admin-blue bg-admin-blue/15 font-semibold text-admin-blue shadow-xs dark:border-admin-blue dark:bg-admin-blue/25 dark:text-blue-300"
-                    : "text-on-surface-variant hover:bg-surface-container-high dark:text-white/70 dark:hover:bg-white/5"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Icon className="h-5 w-5 flex-shrink-0" />
-                  <span className="text-base font-semibold">{label}</span>
-                </div>
-                {count > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-status-rejected/15 px-2 text-xs font-bold text-status-rejected">
-                    {count}
-                  </span>
-                )}
+              <button key={id} type="button" onClick={() => select(id)} aria-current={activeTab === id ? "page" : undefined} className="nav-link w-full justify-between text-start">
+                <span className="flex items-center gap-3"><Icon aria-hidden="true" /> {label}</span>
+                {count > 0 && <span className="pill pill-declined" aria-label={`${count} pending`}>{count}</span>}
               </button>
             );
           })}
+        </nav>
+
+        <div className="flex flex-col gap-2 border-t border-line pt-3">
+          <Link to="/app/tutors" viewTransition className="btn btn-secondary btn-sm no-underline"><ArrowLeft aria-hidden="true" /> Return to StudyPair</Link>
+          <button type="button" onClick={() => setShowSignOutConfirm(true)} className="btn btn-danger btn-sm"><LogOut aria-hidden="true" /> Sign out</button>
+          <p className="truncate px-1 pt-1 text-xs text-ink-3">{userName}</p>
         </div>
+      </aside>
 
-        {/* Bottom Area: Back to Main Application & Sign Out */}
-        <div className="mt-auto flex flex-col gap-2 border-t border-surface-container-highest pt-3 dark:border-white/10 flex-shrink-0">
-          <Link
-            to="/app/tutors"
-            className="flex items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-high dark:border-white/10 dark:bg-white/5 dark:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Return to StudyPair App
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setShowSignOutConfirm(true)}
-            className="flex items-center justify-center gap-2 rounded-xl border border-error/30 bg-error/5 px-4 py-2 text-xs font-semibold text-error transition-colors hover:bg-error hover:text-white"
-          >
-            <LogOut className="h-4 w-4" />
-            Sign Out
-          </button>
-
-          <div className="flex items-center justify-between px-2 pt-1">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-admin-blue/20 font-bold text-xs text-admin-blue">
-                {userInitials}
-              </div>
-              <span className="text-xs text-on-surface-variant dark:text-white/50 truncate">{userName}</span>
-            </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-status-confirmed flex-shrink-0">
-              <span className="h-1.5 w-1.5 rounded-full bg-status-confirmed animate-pulse" /> Live
-            </span>
-          </div>
-        </div>
-      </nav>
-
-      {/* Main Content Area */}
-      <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Header */}
-        <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-surface-container-highest bg-surface px-4 dark:border-white/10 dark:bg-dark-surface md:px-8 flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Open navigation menu"
-              className="rounded-full p-2 text-admin-blue hover:bg-surface-container-low active:opacity-70 dark:text-blue-300 md:hidden"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <div className="md:hidden">
-              <Logo size="sm" clickable={false} />
-            </div>
-            <span className="hidden font-display text-lg font-bold text-on-surface dark:text-white md:block">
-              {TAB_TITLES[activeTab]}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
+      <div className="flex min-w-0 flex-col">
+        <header className="app-header vt-shell-header">
+          <div className="md:hidden"><Logo size="sm" to="/app" hideTextBelow /></div>
+          <p className="header-title hidden font-display text-lg font-bold md:block" aria-hidden="true">{TAB_TITLES[activeTab]}</p>
+          <div className="ms-auto flex items-center gap-1">
             <ThemeToggle />
-
-            {/* Notification bell with dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setNotifOpen((v) => !v)}
-                aria-label="Admin alerts"
-                aria-expanded={notifOpen}
-                className="relative rounded-full p-2 text-on-surface-variant transition-colors hover:bg-surface-container dark:text-white/60"
-              >
-                <Bell className="h-5 w-5" />
-                {alerts.length > 0 && (
-                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-status-rejected ring-2 ring-surface dark:ring-dark-surface" />
-                )}
-              </button>
-
-              {notifOpen && (
-                <>
-                  {/* Click-outside catcher */}
-                  <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} aria-hidden="true" />
-
-                  {/* Mobile: pinned under the header and inset from both screen edges.
-                      Desktop: anchored to the bell. */}
-                  <div
-                    className="fixed inset-x-3 top-[4.25rem] z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-outline-variant
-                      bg-surface-container-lowest p-4 shadow-xl animate-fade-up dark:border-white/10 dark:bg-dark-surface
-                      md:absolute md:inset-x-auto md:right-0 md:top-12 md:max-h-96 md:w-80"
-                  >
-                    <div className="mb-3 flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase tracking-wider text-on-surface dark:text-white">
-                        System Alerts
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setNotifOpen(false)}
-                        className="text-[11px] font-semibold text-admin-blue dark:text-blue-300"
-                      >
-                        Dismiss
-                      </button>
-                    </div>
-
-                    {alerts.length > 0 ? (
-                      <div className="space-y-2 text-xs">
-                        {alerts.map((alert) => (
-                          <button
-                            key={alert.id}
-                            type="button"
-                            onClick={() => handleTabClick(alert.tab)}
-                            className="block w-full rounded-lg bg-surface-container-low p-3 text-left transition-colors hover:bg-surface-container-high dark:bg-white/5 dark:hover:bg-white/10"
-                          >
-                            <p className="font-semibold text-on-surface dark:text-white">{alert.title}</p>
-                            <p className="mt-0.5 text-on-surface-variant dark:text-white/60">{alert.body}</p>
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="py-4 text-center text-xs text-on-surface-variant dark:text-white/50">
-                        You're all caught up.
-                      </p>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-admin-blue text-sm font-bold text-white shadow-xs">
-              {userInitials}
-            </div>
+            <NotificationPopover items={alertItems} footerTo={null} label="Admin alerts" />
+            <button type="button" onClick={() => setShowSignOutConfirm(true)} className="btn btn-ghost btn-icon md:hidden" aria-label="Sign out"><LogOut aria-hidden="true" /></button>
           </div>
         </header>
 
-        {/* Scrollable Main Area */}
-        <main className="mx-auto w-full max-w-[1280px] flex-1 overflow-y-auto px-4 pb-12 pt-6 md:px-8">
+        <main id="main" data-admin tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 pb-[calc(var(--nav-h)+2.5rem+env(safe-area-inset-bottom))] pt-5 outline-none md:px-8 md:pb-12 md:pt-8">
+          <h1 className="sr-only">{TAB_TITLES[activeTab]}</h1>
           {children}
         </main>
       </div>
 
-      <SignOutConfirmModal
-        isOpen={showSignOutConfirm}
-        onClose={() => setShowSignOutConfirm(false)}
-        onConfirm={handleSignOut}
-      />
+      {/* Mobile bottom tab bar */}
+      <nav aria-label="Admin sections" className="vt-shell-nav fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface-0/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+        {ADMIN_NAV.map(({ id, label, icon: Icon }) => {
+          const count = badges[id] || 0;
+          return (
+            <button key={id} type="button" onClick={() => select(id)} aria-current={activeTab === id ? "page" : undefined} className="tab-link relative border-0 bg-transparent" aria-label={count ? `${label}, ${count} pending` : label}>
+              <Icon aria-hidden="true" />
+              <span aria-hidden="true">{label}</span>
+              {count > 0 && <span className="absolute end-[22%] top-1.5 size-2.5 rounded-full bg-danger" aria-hidden="true" />}
+            </button>
+          );
+        })}
+      </nav>
+
+      <SignOutConfirmModal isOpen={showSignOutConfirm} onClose={() => setShowSignOutConfirm(false)} onConfirm={handleSignOut} />
+      <Toaster />
     </div>
   );
 }

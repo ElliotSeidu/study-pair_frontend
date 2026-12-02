@@ -153,7 +153,7 @@ const INITIAL_REPORTS = [
 const PRIORITY_STYLES = {
     high: "bg-status-rejected/10 text-status-rejected border-status-rejected/20",
     medium: "bg-status-pending/10 text-status-pending border-status-pending/20",
-    low: "bg-surface-container-high text-on-surface-variant dark:bg-white/10 dark:text-white/50 border-outline-variant/30",
+    low: "bg-surface-container-high text-on-surface-variant dark:bg-white/10 dark:text-ink-3 border-outline-variant/30",
 };
 
 const APPLICATION_STATUS_STYLES = {
@@ -328,7 +328,7 @@ export default function AdminDashboard() {
                             <h2 className="font-display text-2xl font-bold text-on-surface dark:text-white md:text-3xl">
                                 System Overview
                             </h2>
-                            <p className="mt-1 text-sm text-on-surface-variant dark:text-white/60">
+                            <p className="mt-1 text-sm text-on-surface-variant dark:text-ink-2">
                                 Real-time metrics, system health, and moderation
                                 alerts for StudyPair.
                             </p>
@@ -363,7 +363,7 @@ export default function AdminDashboard() {
                                             )}
                                         </div>
                                         <div className="mt-4">
-                                            <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant dark:text-white/50">
+                                            <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant dark:text-ink-3">
                                                 {label}
                                             </p>
                                             <p className="mt-1 font-display text-3xl font-bold text-on-surface dark:text-white">
@@ -388,7 +388,7 @@ export default function AdminDashboard() {
                                             <h3 className="font-semibold text-on-surface dark:text-white">
                                                 All Systems Operational
                                             </h3>
-                                            <p className="text-xs text-on-surface-variant dark:text-white/60">
+                                            <p className="text-xs text-on-surface-variant dark:text-ink-2">
                                                 KNUST authentication, database
                                                 sync, and PWA push workers
                                                 active.
@@ -397,7 +397,7 @@ export default function AdminDashboard() {
                                     </div>
                                     <div className="flex w-full gap-6 border-t border-outline-variant/50 pt-4 md:w-auto md:border-l md:border-t-0 md:pl-6 md:pt-0 dark:border-white/10">
                                         <div>
-                                            <span className="text-xs text-on-surface-variant dark:text-white/40">
+                                            <span className="text-xs text-on-surface-variant dark:text-ink-3">
                                                 Uptime
                                             </span>
                                             <p className="font-bold text-on-surface dark:text-white">
@@ -405,7 +405,7 @@ export default function AdminDashboard() {
                                             </p>
                                         </div>
                                         <div>
-                                            <span className="text-xs text-on-surface-variant dark:text-white/40">
+                                            <span className="text-xs text-on-surface-variant dark:text-ink-3">
                                                 API Latency
                                             </span>
                                             <p className="font-bold text-on-surface dark:text-white">
@@ -422,7 +422,7 @@ export default function AdminDashboard() {
                                             <h3 className="font-semibold text-on-surface dark:text-white">
                                                 Active Study Sessions
                                             </h3>
-                                            <p className="text-xs text-on-surface-variant dark:text-white/50">
+                                            <p className="text-xs text-on-surface-variant dark:text-ink-3">
                                                 Peer tutoring frequency over
                                                 time
                                             </p>
@@ -436,7 +436,7 @@ export default function AdminDashboard() {
                                                 className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                                                     activityRange === "7d"
                                                         ? "bg-admin-blue text-white shadow-xs"
-                                                        : "text-on-surface-variant hover:text-on-surface dark:text-white/60"
+                                                        : "text-on-surface-variant hover:text-on-surface dark:text-ink-2"
                                                 }`}
                                             >
                                                 7 Days
@@ -449,7 +449,7 @@ export default function AdminDashboard() {
                                                 className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                                                     activityRange === "30d"
                                                         ? "bg-admin-blue text-white shadow-xs"
-                                                        : "text-on-surface-variant hover:text-on-surface dark:text-white/60"
+                                                        : "text-on-surface-variant hover:text-on-surface dark:text-ink-2"
                                                 }`}
                                             >
                                                 30 Days
@@ -467,7 +467,7 @@ export default function AdminDashboard() {
                                                     key={day}
                                                     className="flex flex-1 flex-col items-center gap-2"
                                                 >
-                                                    <span className="text-[10px] font-semibold text-on-surface-variant dark:text-white/50">
+                                                    <span className="text-[10px] font-semibold text-on-surface-variant dark:text-ink-3">
                                                         {count}
                                                     </span>
                                                     <div className="w-full rounded-t-lg bg-surface-container-high dark:bg-white/10 h-40 flex items-end">
@@ -478,7 +478,7 @@ export default function AdminDashboard() {
                                                             }}
                                                         />
                                                     </div>
-                                                    <span className="text-xs font-medium text-on-surface-variant dark:text-white/60">
+                                                    <span className="text-xs font-medium text-on-surface-variant dark:text-ink-2">
                                                         {day}
                                                     </span>
                                                 </div>
@@ -515,11 +515,11 @@ export default function AdminDashboard() {
                                                 <span className="text-sm font-semibold text-on-surface dark:text-white">
                                                     {r.title}
                                                 </span>
-                                                <span className="text-xs text-on-surface-variant dark:text-white/40">
+                                                <span className="text-xs text-on-surface-variant dark:text-ink-3">
                                                     {r.time}
                                                 </span>
                                             </div>
-                                            <p className="mb-3 line-clamp-2 text-xs text-on-surface-variant dark:text-white/60">
+                                            <p className="mb-3 line-clamp-2 text-xs text-on-surface-variant dark:text-ink-2">
                                                 {r.desc}
                                             </p>
                                             <div className="flex items-center justify-between">
@@ -564,7 +564,7 @@ export default function AdminDashboard() {
                                 <h2 className="font-display text-2xl font-bold text-on-surface dark:text-white md:text-3xl">
                                     User Directory
                                 </h2>
-                                <p className="mt-1 text-sm text-on-surface-variant dark:text-white/60">
+                                <p className="mt-1 text-sm text-on-surface-variant dark:text-ink-2">
                                     Manage registered students, tutor
                                     verifications, and account statuses.
                                 </p>
@@ -577,7 +577,7 @@ export default function AdminDashboard() {
                         {/* Filter controls */}
                         <div className="flex flex-col gap-3 rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-4 dark:border-white/10 dark:bg-dark-surface sm:flex-row sm:items-center sm:justify-between">
                             <div className="relative flex-1">
-                                <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-on-surface-variant dark:text-white/40" />
+                                <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-on-surface-variant dark:text-ink-3" />
                                 <input
                                     type="text"
                                     value={userSearch}
@@ -590,7 +590,7 @@ export default function AdminDashboard() {
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <Filter className="h-4 w-4 text-on-surface-variant dark:text-white/40" />
+                                <Filter className="h-4 w-4 text-on-surface-variant dark:text-ink-3" />
                                 <div className="flex rounded-xl border border-outline-variant/60 bg-surface p-1 dark:border-white/10 dark:bg-white/5">
                                     {["all", "students", "tutors"].map(
                                         (role) => (
@@ -603,7 +603,7 @@ export default function AdminDashboard() {
                                                 className={`rounded-lg px-3 py-1 text-xs font-semibold capitalize transition-colors ${
                                                     userRoleFilter === role
                                                         ? "bg-admin-blue text-white shadow-xs"
-                                                        : "text-on-surface-variant hover:text-on-surface dark:text-white/60"
+                                                        : "text-on-surface-variant hover:text-on-surface dark:text-ink-2"
                                                 }`}
                                             >
                                                 {role}
@@ -618,7 +618,7 @@ export default function AdminDashboard() {
                         <div className="overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface-container-lowest shadow-sm dark:border-white/10 dark:bg-dark-surface">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
-                                    <thead className="border-b border-outline-variant/50 bg-surface-container-low text-xs uppercase tracking-wider text-on-surface-variant dark:border-white/10 dark:bg-white/5 dark:text-white/60">
+                                    <thead className="border-b border-outline-variant/50 bg-surface-container-low text-xs uppercase tracking-wider text-on-surface-variant dark:border-white/10 dark:bg-white/5 dark:text-ink-2">
                                         <tr>
                                             <th className="px-6 py-4">
                                                 Name & Email
@@ -645,7 +645,7 @@ export default function AdminDashboard() {
                                                     <p className="font-semibold text-on-surface dark:text-white">
                                                         {u.name}
                                                     </p>
-                                                    <p className="text-xs text-on-surface-variant dark:text-white/50">
+                                                    <p className="text-xs text-on-surface-variant dark:text-ink-3">
                                                         {u.email}
                                                     </p>
                                                 </td>
@@ -660,7 +660,7 @@ export default function AdminDashboard() {
                                                         {u.role}
                                                     </span>
                                                 </td>
-                                                <td className="px-6 py-4 text-on-surface dark:text-white/80">
+                                                <td className="px-6 py-4 text-on-surface dark:text-ink-2">
                                                     {u.course}
                                                 </td>
                                                 <td className="px-6 py-4">
@@ -734,7 +734,7 @@ export default function AdminDashboard() {
                                 <h2 className="font-display text-2xl font-bold text-on-surface dark:text-white md:text-3xl">
                                     Tutor Applications
                                 </h2>
-                                <p className="mt-1 text-sm text-on-surface-variant dark:text-white/60">
+                                <p className="mt-1 text-sm text-on-surface-variant dark:text-ink-2">
                                     Review requests from students who want to
                                     teach a course.
                                 </p>
@@ -746,7 +746,7 @@ export default function AdminDashboard() {
 
                         {applications.length === 0 ? (
                             <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-outline-variant py-16 text-center dark:border-white/10">
-                                <ClipboardCheck className="h-8 w-8 text-outline dark:text-white/30" />
+                                <ClipboardCheck className="h-8 w-8 text-outline dark:text-ink-3" />
                                 <p className="font-medium text-on-surface dark:text-white">
                                     No applications yet
                                 </p>
@@ -769,7 +769,7 @@ export default function AdminDashboard() {
                                                     <h3 className="text-base font-bold text-on-surface dark:text-white">
                                                         {app.code} - {app.title}
                                                     </h3>
-                                                    <p className="mt-0.5 text-xs text-on-surface-variant dark:text-white/50">
+                                                    <p className="mt-0.5 text-xs text-on-surface-variant dark:text-ink-3">
                                                         {app.applicantName ||
                                                             "Tutor applicant"}{" "}
                                                         · Applied{" "}
@@ -785,10 +785,10 @@ export default function AdminDashboard() {
 
                                             {app.justification && (
                                                 <div className="rounded-xl bg-surface-container-low p-4 dark:bg-white/5">
-                                                    <p className="mb-1 text-xs uppercase tracking-wider text-on-surface-variant dark:text-white/50">
+                                                    <p className="mb-1 text-xs uppercase tracking-wider text-on-surface-variant dark:text-ink-3">
                                                         Why they're qualified
                                                     </p>
-                                                    <p className="text-sm leading-relaxed text-on-surface dark:text-white/90">
+                                                    <p className="text-sm leading-relaxed text-on-surface dark:text-ink">
                                                         {app.justification}
                                                     </p>
                                                 </div>
@@ -796,7 +796,7 @@ export default function AdminDashboard() {
 
                                             {app.status === "rejected" &&
                                                 app.reviewNote && (
-                                                    <p className="text-xs italic text-on-surface-variant dark:text-white/40">
+                                                    <p className="text-xs italic text-on-surface-variant dark:text-ink-3">
                                                         Note: {app.reviewNote}
                                                     </p>
                                                 )}
@@ -806,7 +806,7 @@ export default function AdminDashboard() {
                                                     <div className="flex flex-col gap-3 border-t border-outline-variant/40 pt-4 dark:border-white/10">
                                                         <label
                                                             htmlFor={`reject-${app.id}`}
-                                                            className="text-xs font-semibold text-on-surface dark:text-white/90"
+                                                            className="text-xs font-semibold text-on-surface dark:text-ink"
                                                         >
                                                             Reason for rejection
                                                             (shown to the tutor)
@@ -896,7 +896,7 @@ export default function AdminDashboard() {
                             <h2 className="font-display text-2xl font-bold text-on-surface dark:text-white md:text-3xl">
                                 Flagged Moderation Reports
                             </h2>
-                            <p className="mt-1 text-sm text-on-surface-variant dark:text-white/60">
+                            <p className="mt-1 text-sm text-on-surface-variant dark:text-ink-2">
                                 Review grievances, conduct violations, and
                                 technical reports submitted by students and
                                 tutors.
@@ -916,7 +916,7 @@ export default function AdminDashboard() {
                                             >
                                                 {r.priority} Priority
                                             </span>
-                                            <span className="text-xs text-on-surface-variant dark:text-white/50">
+                                            <span className="text-xs text-on-surface-variant dark:text-ink-3">
                                                 {r.time}
                                             </span>
                                             <span
@@ -933,11 +933,11 @@ export default function AdminDashboard() {
                                         <h3 className="text-base font-bold text-on-surface dark:text-white">
                                             {r.title}
                                         </h3>
-                                        <p className="text-sm text-on-surface-variant dark:text-white/70">
+                                        <p className="text-sm text-on-surface-variant dark:text-ink-2">
                                             {r.desc}
                                         </p>
 
-                                        <div className="flex flex-wrap items-center gap-4 text-xs text-on-surface-variant dark:text-white/50">
+                                        <div className="flex flex-wrap items-center gap-4 text-xs text-on-surface-variant dark:text-ink-3">
                                             <span>
                                                 Reporter:{" "}
                                                 <strong className="text-on-surface dark:text-white">
@@ -982,7 +982,7 @@ export default function AdminDashboard() {
                                             onClick={() =>
                                                 handleDismissReport(r.id)
                                             }
-                                            className="rounded-xl border border-outline-variant/60 p-2 text-on-surface-variant hover:bg-surface-container-high dark:border-white/10 dark:text-white/50"
+                                            className="rounded-xl border border-outline-variant/60 p-2 text-on-surface-variant hover:bg-surface-container-high dark:border-white/10 dark:text-ink-3"
                                             title="Dismiss Report"
                                         >
                                             <X className="h-4 w-4" />
@@ -1001,7 +1001,7 @@ export default function AdminDashboard() {
                             <h2 className="font-display text-2xl font-bold text-on-surface dark:text-white md:text-3xl">
                                 System Configuration
                             </h2>
-                            <p className="mt-1 text-sm text-on-surface-variant dark:text-white/60">
+                            <p className="mt-1 text-sm text-on-surface-variant dark:text-ink-2">
                                 Adjust campus policies, authentication
                                 requirements, and real-time service
                                 integrations.
@@ -1026,7 +1026,7 @@ export default function AdminDashboard() {
                                     <p className="text-sm font-semibold text-on-surface dark:text-white">
                                         KNUST Email Verification Required
                                     </p>
-                                    <p className="text-xs text-on-surface-variant dark:text-white/50">
+                                    <p className="text-xs text-on-surface-variant dark:text-ink-3">
                                         Restrict registrations strictly to valid
                                         @st.knust.edu.gh student emails.
                                     </p>
@@ -1049,7 +1049,7 @@ export default function AdminDashboard() {
                                     <p className="text-sm font-semibold text-on-surface dark:text-white">
                                         Allow Public Student Registration
                                     </p>
-                                    <p className="text-xs text-on-surface-variant dark:text-white/50">
+                                    <p className="text-xs text-on-surface-variant dark:text-ink-3">
                                         Permit new students to sign up without
                                         prior administrative invitation.
                                     </p>
@@ -1073,7 +1073,7 @@ export default function AdminDashboard() {
                                     <p className="text-sm font-semibold text-on-surface dark:text-white">
                                         WhatsApp Study Group Integration
                                     </p>
-                                    <p className="text-xs text-on-surface-variant dark:text-white/50">
+                                    <p className="text-xs text-on-surface-variant dark:text-ink-3">
                                         Enable tutors to add WhatsApp group
                                         links to group courses and reveal to
                                         accepted students.
@@ -1098,7 +1098,7 @@ export default function AdminDashboard() {
                                     <p className="text-sm font-semibold text-on-surface dark:text-white">
                                         Progressive Web App Push Notifications
                                     </p>
-                                    <p className="text-xs text-on-surface-variant dark:text-white/50">
+                                    <p className="text-xs text-on-surface-variant dark:text-ink-3">
                                         Send real-time alerts to students when
                                         tutors accept or reschedule study
                                         sessions.
@@ -1122,7 +1122,7 @@ export default function AdminDashboard() {
                                     <p className="text-sm font-semibold text-status-rejected">
                                         System Maintenance Mode
                                     </p>
-                                    <p className="text-xs text-on-surface-variant dark:text-white/50">
+                                    <p className="text-xs text-on-surface-variant dark:text-ink-3">
                                         Temporarily pause new booking requests
                                         while campus schedule is updated.
                                     </p>
@@ -1177,7 +1177,7 @@ export default function AdminDashboard() {
                                 <button
                                     type="button"
                                     onClick={() => setSelectedReport(null)}
-                                    className="rounded-full p-1.5 text-on-surface-variant hover:bg-surface-container-high dark:text-white/60"
+                                    className="rounded-full p-1.5 text-on-surface-variant hover:bg-surface-container-high dark:text-ink-2"
                                 >
                                     <X className="h-5 w-5" />
                                 </button>
@@ -1185,17 +1185,17 @@ export default function AdminDashboard() {
 
                             <div className="mt-4 space-y-4 text-sm">
                                 <div className="rounded-xl bg-surface-container-low p-4 dark:bg-white/5">
-                                    <p className="text-xs uppercase tracking-wider text-on-surface-variant dark:text-white/50 mb-1">
+                                    <p className="text-xs uppercase tracking-wider text-on-surface-variant dark:text-ink-3 mb-1">
                                         Grievance Description
                                     </p>
-                                    <p className="leading-relaxed text-on-surface dark:text-white/90">
+                                    <p className="leading-relaxed text-on-surface dark:text-ink">
                                         {selectedReport.desc}
                                     </p>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-3 text-xs">
                                     <div className="rounded-xl border border-outline-variant/30 p-3">
-                                        <span className="text-on-surface-variant dark:text-white/40">
+                                        <span className="text-on-surface-variant dark:text-ink-3">
                                             Filed By
                                         </span>
                                         <p className="font-semibold text-on-surface dark:text-white mt-0.5">
@@ -1203,7 +1203,7 @@ export default function AdminDashboard() {
                                         </p>
                                     </div>
                                     <div className="rounded-xl border border-outline-variant/30 p-3">
-                                        <span className="text-on-surface-variant dark:text-white/40">
+                                        <span className="text-on-surface-variant dark:text-ink-3">
                                             Subject / Target
                                         </span>
                                         <p className="font-semibold text-on-surface dark:text-white mt-0.5">

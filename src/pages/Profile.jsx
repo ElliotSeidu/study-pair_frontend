@@ -4,23 +4,23 @@ import { User, Phone, BookOpen, LogOut, Save, Loader2, Mail, ShieldCheck } from 
 import AppLayout from "../components/layout/AppLayout";
 import FormField from "../components/FormField";
 import SignOutConfirmModal from "../components/SignOutConfirmModal";
+import Avatar from "../components/ui/Avatar";
+import PageHeader from "../components/ui/PageHeader";
+import { toast } from "../components/ui/Toast";
 import { useAuth } from "../context/AuthContext";
 import { useTutorMode } from "../context/TutorModeContext";
-import { useNavigate } from "react-router-dom";
 
 const LEVELS = ["100", "200", "300", "400"];
 
 export default function Profile() {
   const { user, updateProfile, logout } = useAuth();
   const { isTutorMode } = useTutorMode();
-  const navigate = useNavigate();
-  const [saved, setSaved] = useState(false);
   const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
 
   const {
     register,
     handleSubmit,
-    watch,
+    reset,
     formState: { errors, isSubmitting, isDirty },
   } = useForm({
     defaultValues: {
@@ -31,178 +31,83 @@ export default function Profile() {
     },
   });
 
-  const selectedLevel = watch("level");
   const actualEmail = user?.email || "student@st.knust.edu.gh";
 
   const onSubmit = async (data) => {
-    setSaved(false);
-    await updateProfile(data);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    try {
+      await updateProfile(data);
+      reset(data);
+      toast.success("Profile updated");
+    } catch {
+      toast.error("We could not save your profile. Please try again.");
+    }
   };
 
   const handleConfirmSignOut = () => {
     setShowSignOutConfirm(false);
-    logout(); // logout() now navigates to /sign-in automatically
+    logout(); // logout() navigates to /sign-in
   };
 
   return (
     <AppLayout>
-      <div className="animate-fade-up pt-6 md:pt-8">
-        <h1 className="mb-8 font-display text-3xl font-bold text-on-surface dark:text-white md:text-4xl">
-          Profile
-        </h1>
+      <div className="animate-fade-up">
+        <PageHeader title="Profile" />
 
         <div className="max-w-xl">
-          {/* Avatar & Role Card */}
-          <div className="mb-6 flex items-center gap-4 rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm dark:border-white/10 dark:bg-dark-surface">
-            <div
-              className={`flex h-16 w-16 items-center justify-center rounded-full text-xl font-bold text-white shadow-sm ${
-                isTutorMode ? "bg-tutor-purple" : "bg-student-teal"
-              }`}
-            >
-              {user?.fullName?.split(" ").map((n) => n[0]).join("").slice(0, 2) || "U"}
-            </div>
-            <div>
-              <p className="font-semibold text-on-surface dark:text-white">{user?.fullName || "StudyPair User"}</p>
-              <div className="mt-1 flex items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${
-                    isTutorMode
-                      ? "bg-tutor-purple/15 text-tutor-purple dark:bg-tutor-purple/25 dark:text-purple-300"
-                      : "bg-student-teal/15 text-student-teal dark:bg-student-teal/25 dark:text-primary-fixed-dim"
-                  }`}
-                >
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  {isTutorMode ? "Tutor" : "Student"}
-                </span>
-                <span className="text-xs text-on-surface-variant dark:text-white/40">KNUST Verified</span>
-              </div>
+          <div className="card mb-4 flex items-center gap-4 p-4 sm:p-5">
+            <Avatar name={user?.fullName || "User"} color={isTutorMode ? "#6d3fd1" : "#0E7490"} />
+            <div className="min-w-0">
+              <p className="truncate text-lg font-bold">{user?.fullName || "StudyPair User"}</p>
+              <p className="mt-1 flex flex-wrap items-center gap-2">
+                <span className="pill pill-brand"><ShieldCheck aria-hidden="true" /> {isTutorMode ? "Tutor" : "Student"}</span>
+                <span className="text-sm text-ink-3">KNUST verified</span>
+              </p>
             </div>
           </div>
 
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            noValidate
-            className="flex flex-col gap-6 rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm dark:border-white/10 dark:bg-dark-surface"
-          >
-            <FormField
-              id="fullName"
-              label="Full Name"
-              icon={User}
-              error={errors.fullName}
-              {...register("fullName", {
-                required: "Full name is required",
-                minLength: { value: 2, message: "That name looks too short" },
-              })}
-            />
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="card flex flex-col gap-5 p-4 sm:p-5">
+            <FormField id="fullName" label="Full name" icon={User} autoComplete="name" error={errors.fullName}
+              {...register("fullName", { required: "Full name is required", minLength: { value: 2, message: "That name looks too short" } })} />
 
-            {/* Email Field - displays the ACTUAL authenticated email */}
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-on-surface dark:text-white/90">
-                {isTutorMode ? "Tutor Email" : "Student Email"}
-              </label>
-              <div className="flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container-low px-4 py-3 text-on-surface-variant dark:border-white/10 dark:bg-white/5 dark:text-white/70">
-                <Mail className="h-[18px] w-[18px] text-outline dark:text-white/50" />
-                <span className="font-medium">{actualEmail}</span>
-              </div>
-              <p className="text-xs text-on-surface-variant dark:text-white/40">
-                Your authenticated KNUST email address cannot be modified.
+            <div className="field">
+              <span className="field-label" id="email-label">{isTutorMode ? "Tutor email" : "Student email"}</span>
+              <p className="input flex items-center gap-2 bg-surface-3 text-ink-2" aria-labelledby="email-label">
+                <Mail aria-hidden="true" className="text-ink-3" />
+                <span className="truncate font-medium">{actualEmail}</span>
               </p>
+              <p className="field-hint">Your authenticated KNUST email address cannot be changed.</p>
             </div>
 
-            <FormField
-              id="phone"
-              type="tel"
-              label="Phone Number (WhatsApp Active)"
-              icon={Phone}
-              placeholder="024 XXX XXXX"
-              maxLength={10}
-              error={errors.phone}
-              {...register("phone", {
-                required: "Phone number is required",
-                pattern: {
-                  value: /^0\d{2}[\s-]?\d{3}[\s-]?\d{4}$/,
-                  message: "Enter a valid Ghanaian number, e.g. 024 123 4567",
-                },
-              })}
-            />
+            <FormField id="phone" type="tel" inputMode="tel" autoComplete="tel-national" label="Phone number (WhatsApp active)" icon={Phone} placeholder="024 XXX XXXX" maxLength={10} error={errors.phone}
+              {...register("phone", { required: "Phone number is required", pattern: { value: /^0\d{2}[\s-]?\d{3}[\s-]?\d{4}$/, message: "Enter a valid Ghanaian number, e.g. 024 123 4567" } })} />
 
-            <FormField
-              id="course"
-              label="Program of Study"
-              icon={BookOpen}
-              error={errors.course}
-              {...register("course", {
-                required: "Program of study is required",
-                minLength: { value: 3, message: "Program name looks too short" },
-              })}
-            />
+            <FormField id="course" label="Program of study" icon={BookOpen} autoComplete="off" error={errors.course}
+              {...register("course", { required: "Program of study is required", minLength: { value: 3, message: "Program name looks too short" } })} />
 
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-on-surface dark:text-white/90">Academic Year / Level</label>
-              <div className="flex overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low p-1 dark:border-white/10 dark:bg-white/5">
+            <fieldset className="field">
+              <legend className="field-label mb-1.5">Academic year / level</legend>
+              <div className="seg">
                 {LEVELS.map((lvl) => (
-                  <label key={lvl} className="relative flex-1 cursor-pointer text-center">
-                    <input type="radio" value={lvl} className="peer sr-only" {...register("level")} />
-                    <div
-                      className={`rounded-md py-2 text-sm font-medium transition-all duration-150 ${
-                        selectedLevel === lvl
-                          ? isTutorMode
-                            ? "bg-white text-tutor-purple shadow-sm dark:bg-dark-surface dark:text-purple-300"
-                            : "bg-white text-student-teal shadow-sm dark:bg-dark-surface dark:text-primary-fixed-dim"
-                          : "text-on-surface-variant dark:text-white/50"
-                      }`}
-                    >
-                      {lvl}
-                    </div>
+                  <label key={lvl}>
+                    <input type="radio" value={lvl} {...register("level")} />
+                    <span>{lvl}</span>
                   </label>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
-            <button
-              type="submit"
-              disabled={isSubmitting || !isDirty}
-              className={`flex items-center justify-center gap-2 rounded-lg px-6 py-3 font-medium text-white shadow-sm transition-all duration-150 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
-                isTutorMode
-                  ? "bg-tutor-purple hover:bg-secondary"
-                  : "bg-student-teal hover:bg-primary"
-              }`}
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="h-[18px] w-[18px] animate-spin" /> Saving...
-                </>
-              ) : (
-                <>
-                  <Save className="h-[18px] w-[18px]" /> Save Changes
-                </>
-              )}
+            <button type="submit" disabled={isSubmitting || !isDirty} className="btn btn-primary">
+              {isSubmitting ? (<><Loader2 aria-hidden="true" className="animate-spin" /> Saving...</>) : (<><Save aria-hidden="true" /> Save changes</>)}
             </button>
-            {saved && (
-              <p className="text-center text-sm font-medium text-status-confirmed">Profile updated successfully.</p>
-            )}
           </form>
 
-          {/* Sign Out Button - triggers confirmation modal */}
-          <button
-            onClick={() => setShowSignOutConfirm(true)}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-error/30 px-6 py-3.5
-              font-medium text-error transition-colors hover:bg-error/5 active:scale-95"
-          >
-            <LogOut className="h-[18px] w-[18px]" />
-            Sign Out
+          <button type="button" onClick={() => setShowSignOutConfirm(true)} className="btn btn-danger btn-block mt-4">
+            <LogOut aria-hidden="true" /> Sign out
           </button>
         </div>
       </div>
 
-      {/* Sign Out Confirmation Modal */}
-      <SignOutConfirmModal
-        isOpen={showSignOutConfirm}
-        onClose={() => setShowSignOutConfirm(false)}
-        onConfirm={handleConfirmSignOut}
-      />
+      <SignOutConfirmModal isOpen={showSignOutConfirm} onClose={() => setShowSignOutConfirm(false)} onConfirm={handleConfirmSignOut} />
     </AppLayout>
   );
 }

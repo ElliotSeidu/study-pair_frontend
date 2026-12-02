@@ -3,13 +3,16 @@
  * Handles offline caching, SPA navigation fallbacks, push notifications, and background notification clicks.
  */
 
-const CACHE_NAME = "studypair-cache-v2";
+const CACHE_NAME = "studypair-cache-v3";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
   "/favicon.svg",
   "/icon.svg",
-  "/manifest.webmanifest"
+  "/icon-192.png",
+  "/manifest.webmanifest",
+  "/fonts/display.woff2",
+  "/fonts/body.woff2"
 ];
 
 // Install: Cache core assets and activate immediately
@@ -59,14 +62,13 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {
-          if (!networkResponse || networkResponse.status !== 200) {
-            return caches.match("/index.html");
+          // Hosts without SPA rewrites answer deep links with a 404: serve the app shell instead.
+          if (!networkResponse || !networkResponse.ok) {
+            return caches.match("/index.html").then((shell) => shell || networkResponse);
           }
           return networkResponse;
         })
-        .catch(() => {
-          return caches.match("/index.html");
-        })
+        .catch(() => caches.match("/index.html"))
     );
     return;
   }
@@ -94,7 +96,7 @@ self.addEventListener("push", (event) => {
   let data = {
     title: "StudyPair Notification",
     body: "You have an update regarding your study sessions.",
-    icon: "/icon.svg",
+    icon: "/icon-192.png",
     badge: "/favicon.svg",
     data: { url: "/app/notifications" },
   };
@@ -109,7 +111,7 @@ self.addEventListener("push", (event) => {
 
   const options = {
     body: data.body,
-    icon: data.icon || "/icon.svg",
+    icon: data.icon || "/icon-192.png",
     badge: data.badge || "/favicon.svg",
     vibrate: [100, 50, 100],
     data: data.data || { url: "/app/notifications" },
@@ -144,7 +146,7 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "TRIGGER_NOTIFICATION") {
     const { title, options } = event.data.payload;
     self.registration.showNotification(title, {
-      icon: "/icon.svg",
+      icon: "/icon-192.png",
       badge: "/favicon.svg",
       ...options,
     });

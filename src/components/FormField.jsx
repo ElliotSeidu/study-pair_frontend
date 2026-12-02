@@ -1,41 +1,38 @@
 import { forwardRef } from "react";
-import { AlertCircle } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 
-const FormField = forwardRef(({ label, icon: Icon, error, hint, className = "", ...rest }, ref) => {
+/**
+ * Labelled input. Validation messages come from react-hook-form (`error`), are
+ * tied to the input with aria-describedby and announced via role="alert".
+ */
+const FormField = forwardRef(({ label, icon: Icon, error, hint, className = "", id, ...rest }, ref) => {
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errId = error ? `${id}-err` : undefined;
+  const describedBy = [errId, hintId].filter(Boolean).join(" ") || undefined;
+
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={rest.id} className="text-sm font-medium text-on-surface dark:text-white/90">
-        {label}
-      </label>
+    <div className="field">
+      <label htmlFor={id} className="field-label">{label}</label>
       <div className="relative">
         {Icon && (
-          <Icon
-            className={`absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 ${
-              error ? "text-error" : "text-outline dark:text-white/40"
-            }`}
-          />
+          <Icon aria-hidden="true" className={`pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 ${error ? "text-danger" : "text-ink-3"}`} />
         )}
         <input
           ref={ref}
-          className={`w-full rounded-lg border py-3 pl-10 outline-none transition-colors duration-150
-            bg-surface-container-lowest text-on-surface placeholder-outline-variant/70
-            dark:bg-white/5 dark:text-white dark:placeholder-white/30
-            ${
-              error
-                ? "border-error bg-error/5 pr-10 focus:border-error focus:ring-1 focus:ring-error"
-                : "border-outline-variant focus:border-student-teal focus:ring-1 focus:ring-student-teal dark:border-white/10"
-            } ${className}`}
+          id={id}
+          className={`input ${Icon ? "input-with-icon" : ""} ${className}`}
+          aria-invalid={error ? "true" : undefined}
+          aria-describedby={describedBy}
           {...rest}
         />
-        {error && (
-          <AlertCircle className="absolute right-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-error" />
-        )}
       </div>
-      {error ? (
-        <p className="text-xs text-error animate-fade-up">{error.message}</p>
-      ) : (
-        hint && <p className="text-xs text-on-surface-variant dark:text-white/40">{hint}</p>
+      {error && (
+        <p id={errId} role="alert" className="field-error">
+          <CircleAlert aria-hidden="true" className="mt-0.5" />
+          {error.message}
+        </p>
       )}
+      {hint && <p id={hintId} className="field-hint">{hint}</p>}
     </div>
   );
 });

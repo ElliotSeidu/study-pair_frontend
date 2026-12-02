@@ -31,7 +31,7 @@ export default function Contact() {
           <h1 className="mt-4 font-display text-4xl font-extrabold text-on-surface dark:text-white md:text-5xl">
             We'd love to hear from you
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-on-surface-variant dark:text-white/70">
+          <p className="mx-auto mt-4 max-w-xl text-lg text-on-surface-variant dark:text-ink-2">
             Have a question, feedback, or need help with a tutor or study session? Our campus student support team is ready to assist.
           </p>
         </div>
@@ -40,9 +40,9 @@ export default function Contact() {
           {/* Contact Details Column */}
           <div className="space-y-6 lg:col-span-5">
             <div className="rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-6 shadow-xs dark:border-white/10 dark:bg-dark-surface">
-              <h3 className="font-display text-xl font-bold text-on-surface dark:text-white mb-6">
+              <h2 className="font-display text-xl font-bold text-on-surface dark:text-white mb-6">
                 Contact Information
-              </h3>
+              </h2>
 
               <div className="space-y-5">
                 <div className="flex items-start gap-4">
@@ -50,7 +50,7 @@ export default function Contact() {
                     <Mail className="h-5 w-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant dark:text-white/50">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant dark:text-ink-3">
                       Email
                     </span>
                     <p className="mt-0.5 text-sm font-medium text-on-surface dark:text-white">
@@ -64,13 +64,13 @@ export default function Contact() {
                     <MessageCircle className="h-5 w-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant dark:text-white/50">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant dark:text-ink-3">
                       WhatsApp Support Desk
                     </span>
                     <p className="mt-0.5 text-sm font-medium text-on-surface dark:text-white">
                       +233 (0) 24 123 4567
                     </p>
-                    <p className="text-xs text-on-surface-variant dark:text-white/50">
+                    <p className="text-xs text-on-surface-variant dark:text-ink-3">
                       Mon – Sat: 8:00 AM – 8:00 PM
                     </p>
                   </div>
@@ -81,7 +81,7 @@ export default function Contact() {
                     <MapPin className="h-5 w-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant dark:text-white/50">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant dark:text-ink-3">
                       Campus Base
                     </span>
                     <p className="mt-0.5 text-sm font-medium text-on-surface dark:text-white">
@@ -98,7 +98,7 @@ export default function Contact() {
                 <HelpCircle className="h-4 w-4 text-student-teal dark:text-primary-fixed-dim" />
                 Frequently Asked
               </div>
-              <p className="text-xs text-on-surface-variant dark:text-white/60 leading-relaxed">
+              <p className="text-xs text-on-surface-variant dark:text-ink-2 leading-relaxed">
                 Tutor requests not answered within 48 hours are automatically refreshed. For urgent mid-semester review sessions, look for tutors with the "Open" availability badge.
               </p>
             </div>
@@ -110,7 +110,7 @@ export default function Contact() {
               <h2 className="font-display text-2xl font-bold text-on-surface dark:text-white mb-2">
                 Send a Message
               </h2>
-              <p className="text-sm text-on-surface-variant dark:text-white/60 mb-6">
+              <p className="text-sm text-on-surface-variant dark:text-ink-2 mb-6">
                 Fill out this quick form and our campus coordinators will reply within 24 hours.
               </p>
 
@@ -120,7 +120,7 @@ export default function Contact() {
                     <CheckCircle2 className="h-6 w-6" />
                   </div>
                   <h3 className="font-bold text-lg text-on-surface dark:text-white">Message Sent Successfully</h3>
-                  <p className="mt-1 text-sm text-on-surface-variant dark:text-white/70">
+                  <p className="mt-1 text-sm text-on-surface-variant dark:text-ink-2">
                     Thank you for reaching out! We will review your message and get back to you shortly.
                   </p>
                   <button
@@ -165,7 +165,7 @@ export default function Contact() {
                   />
 
                   <div className="flex flex-col gap-2">
-                    <label htmlFor="message" className="text-sm font-medium text-on-surface dark:text-white/90">
+                    <label htmlFor="message" className="text-sm font-medium text-on-surface dark:text-ink">
                       Message Details
                     </label>
                     <textarea
@@ -174,7 +174,7 @@ export default function Contact() {
                       placeholder="How can we help you?"
                       className={`w-full resize-none rounded-lg border py-3 px-4 outline-none transition-colors
                         bg-surface-container-lowest text-on-surface placeholder-outline-variant/70
-                        dark:bg-white/5 dark:text-white dark:placeholder-white/30
+                        dark:bg-white/5 dark:text-white dark:placeholder-ink-3
                         ${
                           errors.message
                             ? "border-error"

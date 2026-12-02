@@ -1,34 +1,37 @@
-import { BookOpen } from "lucide-react";
 import { Link } from "react-router-dom";
 
-export default function Logo({ size = "md", to = "/", clickable = true }) {
-  const sizes = {
-    sm: { box: "h-8 w-8", icon: "h-4 w-4", text: "text-lg" },
-    md: { box: "h-10 w-10", icon: "h-5 w-5", text: "text-xl" },
-    lg: { box: "h-14 w-14", icon: "h-7 w-7", text: "text-2xl" },
-  };
-  const s = sizes[size];
+/** Brand mark: inline SVG so it follows the theme through currentColor / tokens. */
+export function LogoMark({ className = "" }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true" focusable="false">
+      <rect width="32" height="32" rx="9" fill="var(--brand)" />
+      <g fill="none" stroke="var(--on-brand)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6.5 9.5h6a3.5 3.5 0 0 1 3.5 3.5v11a2.5 2.5 0 0 0-2.5-2.5h-7z" />
+        <path d="M25.5 9.5h-6A3.5 3.5 0 0 0 16 13v11a2.5 2.5 0 0 1 2.5-2.5h7z" />
+      </g>
+    </svg>
+  );
+}
 
+export default function Logo({ size = "md", to = "/", clickable = true, hideTextBelow = false }) {
+  const sizes = {
+    sm: { mark: "size-8", text: "text-lg" },
+    md: { mark: "size-9", text: "text-xl" },
+    lg: { mark: "size-12", text: "text-2xl" },
+  };
+  const s = sizes[size] ?? sizes.md;
   const content = (
     <>
-      <div
-        className={`${s.box} flex items-center justify-center rounded-xl bg-gradient-to-br 
-          from-student-teal to-primary text-white shadow-sm transition-transform duration-300 ${clickable ? "group-hover:scale-105" : ""}`}
-      >
-        <BookOpen className={s.icon} strokeWidth={2.25} />
-      </div>
-      <span className={`font-display ${s.text} font-bold text-on-surface dark:text-white`}>
+      <LogoMark className={`${s.mark} shrink-0`} />
+      <span className={`font-display ${s.text} font-bold tracking-tight text-ink ${hideTextBelow ? "max-[26rem]:sr-only" : ""}`}>
         StudyPair
       </span>
     </>
   );
 
-  if (!clickable || to === null) {
-    return <div className="flex items-center gap-2.5 select-none">{content}</div>;
-  }
-
+  if (!clickable || to === null) return <div className="flex items-center gap-2.5 select-none">{content}</div>;
   return (
-    <Link to={to} className="flex items-center gap-2.5 group">
+    <Link to={to} className="flex min-h-11 min-w-11 items-center justify-center gap-2.5 no-underline" aria-label="StudyPair home">
       {content}
     </Link>
   );

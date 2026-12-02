@@ -9,52 +9,32 @@ export default function NotFound() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-between bg-surface p-4 text-on-surface transition-colors duration-300 dark:bg-dark-bg dark:text-white md:p-8">
-      {/* Header */}
-      <header className="flex w-full max-w-[1280px] items-center justify-between">
+    <div className="flex min-h-dvh flex-col p-4 md:p-8">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between">
         <Logo />
         <ThemeToggle />
       </header>
 
-      {/* Main 404 container */}
-      <main className="my-auto flex flex-col items-center gap-6 text-center animate-fade-up max-w-md px-4">
-        <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-student-teal/15 text-student-teal dark:bg-student-teal/25 dark:text-primary-fixed-dim shadow-sm">
-          <Compass className="h-10 w-10 animate-float" />
-        </div>
-
+      <main id="main" className="m-auto flex max-w-md animate-fade-up flex-col items-center gap-6 py-12 text-center">
+        <span className="grid size-20 place-items-center rounded-3xl bg-brand-soft text-4xl text-brand-ink">
+          <Compass aria-hidden="true" className="animate-float" />
+        </span>
         <div>
-          <span className="font-display text-6xl font-extrabold text-student-teal dark:text-primary-fixed-dim">
-            404
-          </span>
-          <h1 className="mt-2 font-display text-2xl font-bold text-on-surface dark:text-white sm:text-3xl">
-            Page Not Found
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-on-surface-variant dark:text-white/60">
-            The page you're looking for doesn't exist, has been moved, or the URL may be mistyped.
-          </p>
+          <p className="font-display text-6xl font-extrabold text-brand-ink" aria-hidden="true">404</p>
+          <h1 className="mt-2 text-h1 font-extrabold">Page not found</h1>
+          <p className="mt-3 text-ink-2">The page you are looking for does not exist, has moved, or the URL may be mistyped.</p>
         </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <button
-            onClick={() => navigate(-1)}
-            type="button"
-            className="flex items-center gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest px-5 py-3 text-sm font-semibold text-on-surface shadow-xs transition-colors hover:bg-surface-container-low active:scale-95 dark:border-white/10 dark:bg-dark-surface dark:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" /> Go Back
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onClick={() => navigate(-1)} className="btn btn-secondary">
+            <ArrowLeft aria-hidden="true" /> Go back
           </button>
-          <Link
-            to={isAuthenticated ? "/app/tutors" : "/"}
-            className="flex items-center gap-2 rounded-xl bg-student-teal px-5 py-3 text-sm font-semibold text-white shadow-xs transition-transform hover:bg-primary active:scale-95"
-          >
-            <Home className="h-4 w-4" /> {isAuthenticated ? "Go to Workspace" : "Return Home"}
+          <Link to={isAuthenticated ? "/app/tutors" : "/"} className="btn btn-primary no-underline">
+            <Home aria-hidden="true" /> {isAuthenticated ? "Go to workspace" : "Return home"}
           </Link>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="text-xs text-on-surface-variant/60 dark:text-white/40 pb-2">
-        © 2026 StudyPair KNUST. All rights reserved.
-      </footer>
+      <footer className="pb-2 text-center text-sm text-ink-3">© 2026 StudyPair KNUST. All rights reserved.</footer>
     </div>
   );
 }

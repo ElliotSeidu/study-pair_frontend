@@ -10,13 +10,11 @@ export default function WhatsAppButton({ phone, message, className, label = "Mes
       target="_blank"
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}
-      className={
-        className ||
-        "flex items-center justify-center gap-2 rounded-lg bg-status-confirmed px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-status-confirmed/90"
-      }
+      className={className || "btn btn-success no-underline"}
     >
-      <MessageCircle className="h-4 w-4" />
+      <MessageCircle aria-hidden="true" />
       {label}
+      <span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
 }

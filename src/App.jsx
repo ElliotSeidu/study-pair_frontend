@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { createBrowserRouter, createRoutesFromElements, RouterProvider, Outlet, Route, Navigate } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider } from "./context/AuthContext";
 import { TutorModeProvider } from "./context/TutorModeContext";
@@ -6,24 +7,24 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
 import { useAuth } from "./context/AuthContext";
 
-import Landing from "./pages/Landing";
+const Landing = lazy(() => import("./pages/Landing"));
 import SignIn from "./pages/SignIn";
-import CompleteProfile from "./pages/CompleteProfile";
-import BrowseTutors from "./pages/BrowseTutors";
-import TutorDetail from "./pages/TutorDetail";
-import MyRequests from "./pages/MyRequests";
-import TutorMyApplications from "./pages/tutor/TutorMyApplications";
-import Notifications from "./pages/Notifications";
-import Profile from "./pages/Profile";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
-import Guidelines from "./pages/Guidelines";
-import Privacy from "./pages/Privacy";
-import NotFound from "./pages/NotFound";
-import TutorMyCourses from "./pages/tutor/TutorMyCourses";
-import TutorMyAvailability from "./pages/tutor/TutorMyAvailability";
-import TutorIncomingRequests from "./pages/tutor/TutorIncomingRequests";
-import AdminDashboard from "./pages/AdminDashboard";
+const CompleteProfile = lazy(() => import("./pages/CompleteProfile"));
+const BrowseTutors = lazy(() => import("./pages/BrowseTutors"));
+const TutorDetail = lazy(() => import("./pages/TutorDetail"));
+const MyRequests = lazy(() => import("./pages/MyRequests"));
+const TutorMyApplications = lazy(() => import("./pages/tutor/TutorMyApplications"));
+const Notifications = lazy(() => import("./pages/Notifications"));
+const Profile = lazy(() => import("./pages/Profile"));
+const About = lazy(() => import("./pages/About"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Guidelines = lazy(() => import("./pages/Guidelines"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const TutorMyCourses = lazy(() => import("./pages/tutor/TutorMyCourses"));
+const TutorMyAvailability = lazy(() => import("./pages/tutor/TutorMyAvailability"));
+const TutorIncomingRequests = lazy(() => import("./pages/tutor/TutorIncomingRequests"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 import ScrollToTop from "./components/ScrollToTop";
 
 /**
@@ -71,14 +72,26 @@ function AppIndexRedirect() {
     );
 }
 
-export default function App() {
+function Root() {
     return (
         <ThemeProvider>
-            <BrowserRouter>
-                <ScrollToTop />
-                <AuthProvider>
-                    <TutorModeProvider>
-                        <Routes>
+            <ScrollToTop />
+            <AuthProvider>
+                <TutorModeProvider>
+                    <Suspense fallback={<div className="min-h-dvh" role="status" aria-label="Loading" />}>
+                        <Outlet />
+                    </Suspense>
+                </TutorModeProvider>
+            </AuthProvider>
+        </ThemeProvider>
+    );
+}
+
+// Data router so <Link viewTransition> / useViewTransitionState work. The route tree is
+// unchanged: the same paths and elements, wrapped in a pathless layout route (Root).
+const router = createBrowserRouter(
+    createRoutesFromElements(
+        <Route element={<Root />}>
                             {/* ── Public / marketing routes ────────────────── */}
                             <Route path="/" element={<RootRedirect />} />
                             <Route path="/landing" element={<Landing />} />
@@ -219,10 +232,10 @@ export default function App() {
 
                             {/* 404 Catch-All */}
                             <Route path="*" element={<NotFound />} />
-                        </Routes>
-                    </TutorModeProvider>
-                </AuthProvider>
-            </BrowserRouter>
-        </ThemeProvider>
-    );
+                        </Route>
+    )
+);
+
+export default function App() {
+    return <RouterProvider router={router} />;
 }

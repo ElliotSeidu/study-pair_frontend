@@ -58,7 +58,7 @@ export default function Guidelines() {
           <h1 className="mt-4 font-display text-4xl font-extrabold text-on-surface dark:text-white md:text-5xl">
             Community Guidelines
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-on-surface-variant dark:text-white/70">
+          <p className="mx-auto mt-4 max-w-xl text-lg text-on-surface-variant dark:text-ink-2">
             Our guidelines ensure StudyPair remains a safe, respectful, and academically sound environment for all KNUST students.
           </p>
         </div>
@@ -74,10 +74,10 @@ export default function Guidelines() {
                 <Icon className="h-6 w-6" />
               </div>
               <div className="flex-1">
-                <h3 className="font-display text-xl font-bold text-on-surface dark:text-white">
+                <h2 className="font-display text-xl font-bold text-on-surface dark:text-white">
                   {title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-on-surface-variant dark:text-white/70">
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-on-surface-variant dark:text-ink-2">
                   {desc}
                 </p>
               </div>
@@ -89,8 +89,8 @@ export default function Guidelines() {
         <div className="mt-12 flex items-start gap-4 rounded-2xl border border-status-pending/30 bg-status-pending/10 p-6">
           <AlertCircle className="h-6 w-6 flex-shrink-0 text-status-pending mt-0.5" />
           <div>
-            <h4 className="font-bold text-on-surface dark:text-white">Need to report a guideline violation?</h4>
-            <p className="mt-1 text-sm text-on-surface-variant dark:text-white/70">
+            <h3 className="font-bold text-on-surface dark:text-white">Need to report a guideline violation?</h3>
+            <p className="mt-1 text-sm text-on-surface-variant dark:text-ink-2">
               If you experience or witness behavior that violates these guidelines, please contact our support team immediately at{" "}
               <a href="mailto:support@studypair.knust.edu.gh" className="font-semibold text-student-teal underline dark:text-primary-fixed-dim">
                 support@studypair.knust.edu.gh

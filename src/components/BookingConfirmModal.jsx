@@ -1,114 +1,52 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Hourglass, CheckCircle2, BookOpen, CalendarDays, Clock, ArrowRight, X } from "lucide-react";
+import { Hourglass, CheckCircle2, BookOpen, CalendarDays, Clock, ArrowRight } from "lucide-react";
+import Dialog from "./ui/Dialog";
 
 export default function BookingConfirmModal({ booking, onClose }) {
-  useEffect(() => {
-    if (!booking) return;
-    const prevBody = document.body.style.overflow;
-    const prevHtml = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
-    const onKey = (e) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prevBody;
-      document.documentElement.style.overflow = prevHtml;
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [booking, onClose]);
-
   if (!booking) return null;
   const { type, course, day, time } = booking; // type: "1-on-1" | "group"
   const isGroup = type === "group";
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm overscroll-contain"
-      onClick={onClose}
-      onTouchMove={(e) => e.target === e.currentTarget && e.preventDefault()}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-sm animate-fade-up overflow-hidden rounded-2xl bg-surface-container-lowest shadow-xl dark:bg-dark-surface"
-      >
-        <button
-          onClick={onClose}
-          className="absolute right-3 top-3 z-10 rounded-full p-1.5 text-on-surface-variant transition-colors hover:bg-black/5 dark:text-white/50 dark:hover:bg-white/10"
-        >
-          <X className="h-4 w-4" />
-        </button>
+    <Dialog title={isGroup ? "You're in!" : "Request sent"} onClose={onClose}>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-start gap-3">
+          <span className={`grid size-12 shrink-0 place-items-center rounded-2xl text-2xl ${isGroup ? "bg-success-soft text-success" : "bg-warn-soft text-warn"}`}>
+            {isGroup ? <CheckCircle2 aria-hidden="true" /> : <Hourglass aria-hidden="true" />}
+          </span>
+          <p className="text-ink-2">
+            {isGroup
+              ? "Your request to join the group session has been confirmed."
+              : "Awaiting tutor approval for your 1-on-1 session. We'll notify you once they respond."}
+          </p>
+        </div>
 
-        {isGroup ? (
-          <>
-            {/* Success header */}
-            <div className="flex flex-col items-center gap-3 bg-status-confirmed/10 px-6 pb-6 pt-10 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-status-confirmed text-white">
-                <CheckCircle2 className="h-8 w-8" />
-              </div>
-              <h2 className="font-display text-2xl font-bold text-on-surface dark:text-white">You're in!</h2>
-              <p className="text-on-surface-variant dark:text-white/60">
-                Your request to join the group session has been confirmed.
-              </p>
-            </div>
-
-            {/* Details */}
-            <div className="flex flex-col gap-3 p-6">
-              <h3 className="mb-1 font-semibold text-on-surface dark:text-white">Session Details</h3>
-              <DetailRow icon={BookOpen} label="Course" value={course} />
-              <DetailRow icon={CalendarDays} label="Day" value={day} />
-              <DetailRow icon={Clock} label="Time" value={time} />
-
-              <Link
-                to="/app/my-requests"
-                onClick={onClose}
-                className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-student-teal px-6 py-3.5 font-medium
-                  text-white shadow-sm transition-all duration-150 hover:bg-primary active:scale-95"
-              >
-                View My Requests <ArrowRight className="h-[18px] w-[18px]" />
-              </Link>
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-col items-center gap-4 px-6 pb-8 pt-10 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-status-pending/15 text-status-pending">
-              <Hourglass className="h-8 w-8" />
-            </div>
-            <h2 className="font-display text-2xl font-bold text-on-surface dark:text-white">Request Sent</h2>
-            <p className="text-on-surface-variant dark:text-white/60">
-              Awaiting tutor approval for your 1-on-1 session. We'll notify you once they respond.
-            </p>
-
-            <Link
-              to="/app/my-requests"
-              onClick={onClose}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-student-teal px-6 py-3.5 font-medium
-                text-white shadow-sm transition-all duration-150 hover:bg-primary active:scale-95"
-            >
-              View My Requests
-            </Link>
-            <button
-              onClick={onClose}
-              className="text-sm font-medium text-on-surface-variant transition-colors hover:text-on-surface dark:text-white/50 dark:hover:text-white"
-            >
-              Return to Dashboard
-            </button>
-          </div>
+        {isGroup && (
+          <dl className="grid gap-2">
+            <DetailRow icon={BookOpen} label="Course" value={course} />
+            <DetailRow icon={CalendarDays} label="Day" value={day} />
+            <DetailRow icon={Clock} label="Time" value={time} />
+          </dl>
         )}
+
+        <Link to="/app/my-requests" viewTransition onClick={onClose} className="btn btn-primary btn-block no-underline">
+          View my requests <ArrowRight aria-hidden="true" />
+        </Link>
+        <button type="button" onClick={onClose} className="btn btn-ghost btn-block">
+          {isGroup ? "Close" : "Keep browsing"}
+        </button>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
 function DetailRow({ icon: Icon, label, value }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-surface-container-low p-4 dark:bg-white/5">
-      <Icon className="h-5 w-5 text-student-teal dark:text-primary-fixed-dim" />
-      <div className="flex flex-col">
-        <span className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant dark:text-white/40">
-          {label}
-        </span>
-        <span className="font-medium text-on-surface dark:text-white">{value}</span>
+    <div className="card-inset flex items-center gap-3 p-3">
+      <Icon aria-hidden="true" className="text-brand-ink" />
+      <div>
+        <dt className="text-xs font-semibold uppercase tracking-wide text-ink-3">{label}</dt>
+        <dd className="font-semibold">{value}</dd>
       </div>
     </div>
   );
