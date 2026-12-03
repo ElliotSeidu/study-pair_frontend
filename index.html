@@ -4,22 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <script>
-      /* FOUC guard: apply a stored theme override before first paint. Kept tiny on purpose. */
-      (function () {
-        try {
-          var d = document.documentElement;
-          var m = document.querySelector('meta[name="color-scheme"]');
-          var s = localStorage.getItem("studypair-theme");
-          if (s === "dark" || s === "light") m.content = s;
-          var dark = s ? s === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-          d.dataset.theme = dark ? "dark" : "light";
-          if (s) document.querySelectorAll('meta[name="theme-color"]').forEach(function (t) { t.content = dark ? "#000000" : "#0e7490"; });
-          var mode = localStorage.getItem("studypair-mode");
-          if (mode === "tutor" && location.pathname.indexOf("/app/tutor/") === 0) d.dataset.mode = "tutor";
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#0e7490" media="(prefers-color-scheme: light)" />
     <meta name="description" content="StudyPair connects KNUST students with peer tutors. Browse tutors, request study sessions and manage your courses in one place." />

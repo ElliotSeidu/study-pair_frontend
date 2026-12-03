@@ -46,7 +46,7 @@ export default function NotificationItem({ notification, onRead, onViewDetails }
           <time className="whitespace-nowrap text-xs text-ink-3">{time}</time>
         </div>
 
-        <p className="mt-1 text-ink-2" dangerouslySetInnerHTML={{ __html: message }} />
+        <p className="mt-1 text-ink-2">{message}</p>
 
         {sessionDetails?.place && (
           <p className="chip mt-2.5 gap-1.5">

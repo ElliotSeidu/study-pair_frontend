@@ -1,0 +1,32 @@
+# Render Blueprint: Django API + Postgres. Create it from the Render dashboard (New > Blueprint) pointing at this repo.
+databases:
+  - name: studypair-db
+    plan: free            # free Postgres is deleted after ~30 days: upgrade for real use
+    databaseName: studypair
+    user: studypair
+
+services:
+  - type: web
+    name: studypair-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py migrate --noinput && python manage.py createcachetable
+    startCommand: gunicorn studypair.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 30 --access-logfile -
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: studypair-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: FIELD_ENCRYPTION_KEYS   # BACK THIS UP: losing it makes encrypted user data unreadable
+        generateValue: true
+      - key: BLIND_INDEX_KEY         # BACK THIS UP too: it is how emails / index numbers are looked up
+        generateValue: true
+      - key: CSRF_TRUSTED_ORIGINS    # exact frontend origin, e.g. https://study-pair-frontend.vercel.app
+        sync: false
+      - key: NUM_PROXIES
+        value: "2"

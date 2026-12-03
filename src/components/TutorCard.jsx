@@ -26,11 +26,13 @@ export default function TutorCard({ tutor }) {
               <Link to={to} viewTransition className="no-underline hover:underline">{name}</Link>
             </h2>
             <p className="truncate text-sm text-ink-2">{program} · Level {level}</p>
-            <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold">
-              <Star aria-hidden="true" className="fill-current text-warn" />
-              <span>{rating}</span>
-              <span className="sr-only"> out of 5 rating</span>
-            </p>
+            {rating != null && (
+              <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold">
+                <Star aria-hidden="true" className="fill-current text-warn" />
+                <span className="tnum">{rating}</span>
+                <span className="sr-only"> out of 5 rating</span>
+              </p>
+            )}
           </div>
         </div>
 

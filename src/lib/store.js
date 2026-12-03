@@ -1,509 +1,275 @@
 /**
- * StudyPair Centralized Storage & Mock API Service
- * ================================================
- * For the Backend Developer:
- * This file acts as the client-side data layer. Each function corresponds directly to
- * a backend REST API endpoint. When connecting to your real backend, simply replace
- * the localStorage operations with your HTTP fetch/axios requests to the endpoints
- * noted in the comments below.
+ * StudyPair data layer.
+ *
+ * The server is the source of truth. This module keeps a small in-memory cache that the screens read
+ * synchronously (so they stay simple), refreshes it from the API, and applies changes optimistically:
+ * the UI updates immediately, the request is sent in the background, and on failure the change is
+ * rolled back from the server and an error toast is shown.
+ *
+ * Nothing is persisted in the browser (no localStorage): data lives in the server's database.
  */
-import { INITIAL_SLOTS } from "../data/tutorData";
+import { api } from "./api";
+import { toast } from "../components/ui/Toast";
 
-const STORAGE_KEYS = {
+// Event keys screens listen for (kept stable: pages filter on `detail.key`).
+export const STORAGE_KEYS = {
     COURSES: "studypair_courses_v2",
     REQUESTS: "studypair_requests_v2",
+    INCOMING: "studypair_incoming_v1",
     NOTIFICATIONS: "studypair_notifications_v2",
     APPLICATIONS: "studypair_applications_v1",
     AVAILABILITY: "studypair_availability_v1",
 };
 
-const escapeHtml = (s = "") =>
-    String(s).replace(
-        /[&<>"']/g,
-        (c) =>
-            ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;",
-            })[c]
-    );
+const EMPTY = () => ({ courses: [], requests: [], incoming: [], notifications: [], applications: [], availability: [] });
+let cache = EMPTY();
+let pollTimer = null;
+let generation = 0; // bumps on reset so late responses from a previous session are ignored
 
-// Initial Seed Data with full session details
-const DEFAULT_COURSES = [
-    {
-        id: "c1",
-        code: "MATH 151",
-        title: "Calculus & Linear Algebra I",
-        description:
-            "Fundamental calculus concepts, limit theorems, derivatives, and applications for engineering students.",
-        format: "in-person",
-        place: "Library Wing B, Room 402",
-        time: "Fridays, 3:00 PM - 5:00 PM",
-        type: "group",
-        maxSpots: 6,
-        whatsappGroupLink: "https://chat.whatsapp.com/KNUST-MATH151-Study",
-        students: 12,
-        sessions: 24,
-    },
-    {
-        id: "c2",
-        code: "COE 157",
-        title: "Introduction to IT & Computing",
-        description:
-            "Basic computing architecture, logic gates, and introductory C++ programming.",
-        format: "virtual",
-        place: "Google Meet",
-        time: "Wednesdays, 5:00 PM - 7:00 PM",
-        type: "1-on-1",
-        maxSpots: 1,
-        whatsappGroupLink: "",
-        students: 8,
-        sessions: 16,
-    },
-];
+const FETCHERS = {
+    courses: ["/courses/", STORAGE_KEYS.COURSES],
+    requests: ["/requests/", STORAGE_KEYS.REQUESTS],
+    incoming: ["/requests/?as=tutor", STORAGE_KEYS.INCOMING],
+    notifications: ["/notifications/", STORAGE_KEYS.NOTIFICATIONS],
+    applications: ["/applications/", STORAGE_KEYS.APPLICATIONS],
+    availability: ["/availability/", STORAGE_KEYS.AVAILABILITY],
+};
 
-const DEFAULT_APPLICATIONS = [
-    {
-        id: "a1",
-        code: "MATH 151",
-        title: "Calculus & Linear Algebra I",
-        justification: "Scored an A and have tutored juniors informally.",
-        appliedOn: "2 Jul 2026",
-        status: "approved",
-    },
-    {
-        id: "a2",
-        code: "COE 157",
-        title: "Introduction to IT & Computing",
-        justification: "Strong C++ background and TA experience.",
-        appliedOn: "10 Jul 2026",
-        status: "approved",
-    },
-    {
-        id: "a3",
-        code: "CSM 251",
-        title: "Data Structures",
-        justification: "Top of my class in Data Structures.",
-        appliedOn: "12 Aug 2026",
-        status: "pending",
-    },
-    {
-        id: "a4",
-        code: "PHY 107",
-        title: "Mechanics",
-        justification: "Interested in teaching mechanics.",
-        appliedOn: "10 Jul 2026",
-        status: "rejected",
-        reviewNote: "Grade requirement not met for this course.",
-    },
-];
+function emit(key) {
+    window.dispatchEvent(new CustomEvent("studypair_store_updated", { detail: { key } }));
+}
 
-const DEFAULT_REQUESTS = [
-    {
-        id: "r1",
-        course: "CSM 251: Data Structures",
-        courseId: "c3",
-        tutorName: "Michael Osei",
-        tutorPhone: "0201987654",
-        tutorColor: "#0E7490",
-        studentName: "Kofi Mensah",
-        studentPhone: "0241234567",
-        when: "Tomorrow, 2:00 PM",
-        type: "1-on-1",
-        format: "virtual",
-        place: "Google Meet",
-        status: "pending",
-        topic: "Binary Search Trees and Algorithmic Complexity revision before mid-semesters.",
-        whatsappGroupLink: "",
-    },
-    {
-        id: "r2",
-        course: "MATH 151: Calculus I",
-        courseId: "c1",
-        tutorName: "Ama Serwaa",
-        tutorPhone: "0244998877",
-        tutorColor: "#8B5CF6",
-        studentName: "Kofi Mensah",
-        studentPhone: "0241234567",
-        when: "Friday, 3:00 PM - 5:00 PM",
-        type: "group",
-        format: "in-person",
-        place: "Library Wing B, Room 402",
-        status: "confirmed",
-        topic: "Calculus integration techniques & practice questions review.",
-        whatsappGroupLink: "https://chat.whatsapp.com/KNUST-MATH151-Study",
-    },
-    {
-        id: "r3",
-        course: "ECON 101: Intro to Economics",
-        courseId: "c4",
-        tutorName: "John Doe",
-        tutorPhone: "0277654321",
-        tutorColor: "#6B7280",
-        studentName: "Kofi Mensah",
-        studentPhone: "0241234567",
-        when: "Today, 4:00 PM",
-        type: "1-on-1",
-        format: "in-person",
-        place: "Great Hall Lawns",
-        status: "rejected",
-        reason: "Time conflict with another student session.",
-        topic: "Microeconomics elasticity and market equilibrium.",
-        whatsappGroupLink: "",
-    },
-];
+function set(name, value) {
+    cache = { ...cache, [name]: value };
+    emit(FETCHERS[name][1]);
+}
 
-const DEFAULT_NOTIFICATIONS = [
-    {
-        id: "n1",
-        type: "accepted",
-        title: "Request Accepted!",
-        message:
-            "Your study request for <strong>MATH 151: Calculus I</strong> has been accepted by Ama Serwaa.",
-        time: "Just now",
-        unread: true,
-        tutorName: "Ama Serwaa",
-        tutorPhone: "0244998877",
-        course: "MATH 151: Calculus I",
-        sessionDetails: {
-            topic: "Calculus integration techniques & practice questions review.",
-            format: "in-person",
-            place: "Library Wing B, Room 402",
-            time: "Friday, 3:00 PM - 5:00 PM",
-            type: "group",
-            whatsappGroupLink: "https://chat.whatsapp.com/KNUST-MATH151-Study",
-            notes: "Please arrive 5 minutes early with your tutorial worksheet.",
-        },
-    },
-    {
-        id: "n2",
-        type: "reminder",
-        title: "Upcoming Session Reminder",
-        message:
-            "Reminder: Session for <strong>MATH 151</strong> is scheduled for Friday at 3:00 PM.",
-        time: "2 hours ago",
-        unread: false,
-        tutorName: "Ama Serwaa",
-        tutorPhone: "0244998877",
-        course: "MATH 151: Calculus I",
-        sessionDetails: {
-            topic: "Review session & problem set solving.",
-            format: "in-person",
-            place: "Library Wing B, Room 402",
-            time: "Friday, 3:00 PM - 5:00 PM",
-            type: "group",
-            whatsappGroupLink: "https://chat.whatsapp.com/KNUST-MATH151-Study",
-        },
-    },
-    {
-        id: "n3",
-        type: "system",
-        title: "StudyPair App Update",
-        message:
-            "You can now download the StudyPair progressive web app to receive session notifications on your device!",
-        time: "1 day ago",
-        unread: false,
-    },
-];
+function fail(err, fallback) {
+    toast.error(err?.message && err.status ? err.message : fallback);
+}
 
-function readStorage(key, fallback) {
+/** Re-read one collection from the server. */
+export async function refresh(name) {
+    const gen = generation;
+    const [path] = FETCHERS[name];
     try {
-        const raw = localStorage.getItem(key);
-        if (!raw) {
-            localStorage.setItem(key, JSON.stringify(fallback));
-            return fallback;
-        }
-        return JSON.parse(raw);
-    } catch (err) {
-        console.error(`Error reading ${key} from storage:`, err);
-        return fallback;
+        const data = await api.get(path);
+        if (gen !== generation) return;
+        if (name === "notifications") announceNew(data);
+        set(name, data);
+    } catch {
+        /* keep what we have; the next poll will try again */
     }
 }
 
-function writeStorage(key, data) {
-    try {
-        localStorage.setItem(key, JSON.stringify(data));
-        window.dispatchEvent(
-            new CustomEvent("studypair_store_updated", { detail: { key } })
-        );
-    } catch (err) {
-        console.error(`Error writing ${key} to storage:`, err);
-    }
+export function syncAll() {
+    startPolling();
+    return Promise.allSettled(Object.keys(FETCHERS).map((n) => refresh(n)));
 }
 
-// -------------------------------------------------------------
-// Tutor Availability Service
-// -------------------------------------------------------------
-/**
- * GET /api/tutor/availability
- */
-export function getAvailability() {
-  return readStorage(STORAGE_KEYS.AVAILABILITY, INITIAL_SLOTS);
+/** Forget everything (sign-out / expired session). */
+export function resetStore() {
+    generation += 1;
+    cache = EMPTY();
+    stopPolling();
+    Object.values(FETCHERS).forEach(([, key]) => emit(key));
 }
 
-/**
- * POST /api/tutor/availability
- */
-export function addAvailabilitySlot(slot) {
-  const created = { id: `s_${Date.now()}`, ...slot };
-  writeStorage(STORAGE_KEYS.AVAILABILITY, [...getAvailability(), created]);
-  return created;
+function startPolling() {
+    if (pollTimer) return;
+    pollTimer = setInterval(() => {
+        if (document.visibilityState !== "visible") return;
+        refresh("notifications");
+        refresh("incoming");
+        refresh("requests");
+    }, 30000);
 }
 
-/**
- * DELETE /api/tutor/availability/:id
- */
-export function deleteAvailabilitySlot(id) {
-  const updated = getAvailability().filter((s) => s.id !== id);
-  writeStorage(STORAGE_KEYS.AVAILABILITY, updated);
-  return updated;
+function stopPolling() {
+    clearInterval(pollTimer);
+    pollTimer = null;
 }
 
-// -------------------------------------------------------------
-// Tutor Applications Service
-// -------------------------------------------------------------
-/**
- * GET /api/tutor/applications
- */
-export function getApplications() {
-    return readStorage(STORAGE_KEYS.APPLICATIONS, DEFAULT_APPLICATIONS);
-}
-
-/**
- * POST /api/tutor/applications
- */
-export function addApplication(data) {
-    const created = {
-        id: `a_${Date.now()}`,
-        status: "pending",
-        appliedOn: new Date().toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-        }),
-        ...data,
-    };
-    writeStorage(STORAGE_KEYS.APPLICATIONS, [created, ...getApplications()]);
-    return created;
-}
-
-/**
- * PATCH /api/tutor/applications/:id/status  (admin review)
- */
-export function updateApplicationStatus(id, status, reviewNote = "") {
-    let updatedApp = null;
-    const updated = getApplications().map((a) => {
-        if (a.id !== id) return a;
-        updatedApp = { ...a, status, ...(reviewNote ? { reviewNote } : {}) };
-        return updatedApp;
-    });
-    if (!updatedApp) return null;
-    writeStorage(STORAGE_KEYS.APPLICATIONS, updated);
-
-    if (status === "approved" || status === "rejected") {
-        const label = `${escapeHtml(updatedApp.code)} - ${escapeHtml(updatedApp.title)}`;
-        addNotification({
-            type: status === "approved" ? "accepted" : "rejected",
-            audience: "tutor", // only shown in tutor mode
-            title:
-                status === "approved"
-                    ? "Application Approved!"
-                    : "Application Not Approved",
-            message:
-                status === "approved"
-                    ? `You're approved to teach <strong>${label}</strong>. Set up your sessions in My Courses.`
-                    : `Your application for <strong>${label}</strong> wasn't approved.${
-                          reviewNote ? ` Reason: ${escapeHtml(reviewNote)}` : ""
-                      }`,
-        });
-    }
-
-    return updatedApp;
-}
-
-/**
- * DELETE /api/tutor/applications/:id
- */
-export function deleteApplication(id) {
-    const updated = getApplications().filter((a) => a.id !== id);
-    writeStorage(STORAGE_KEYS.APPLICATIONS, updated);
-    return updated;
-}
-
-// -------------------------------------------------------------
-// Courses Service
-// -------------------------------------------------------------
-/**
- * GET /api/tutor/courses
- */
-export function getCourses() {
-    return readStorage(STORAGE_KEYS.COURSES, DEFAULT_COURSES);
-}
-
-/**
- * POST /api/tutor/courses
- */
-export function addCourse(newCourse) {
-    const courses = getCourses();
-    const created = {
-        id: `c_${Date.now()}`,
-        students: 0,
-        sessions: 0,
-        ...newCourse,
-    };
-    const updated = [created, ...courses];
-    writeStorage(STORAGE_KEYS.COURSES, updated);
-    return created;
-}
-
-/**
- * DELETE /api/tutor/courses/:id
- */
-export function deleteCourse(courseId) {
-    const courses = getCourses();
-    const updated = courses.filter((c) => c.id !== courseId);
-    writeStorage(STORAGE_KEYS.COURSES, updated);
-    return updated;
-}
-
-// -------------------------------------------------------------
-// Requests Service (Student & Tutor)
-// -------------------------------------------------------------
-/**
- * GET /api/requests
- */
-export function getRequests() {
-    return readStorage(STORAGE_KEYS.REQUESTS, DEFAULT_REQUESTS);
-}
-
-/**
- * POST /api/requests
- */
-export function addRequest(requestData) {
-    const requests = getRequests();
-    const newReq = {
-        id: `r_${Date.now()}`,
-        status: "pending",
-        createdAt: new Date().toISOString(),
-        ...requestData,
-    };
-    const updated = [newReq, ...requests];
-    writeStorage(STORAGE_KEYS.REQUESTS, updated);
-    return newReq;
-}
-
-/**
- * PATCH /api/requests/:id/status
- */
-export function updateRequestStatus(requestId, status, optionalReason = "") {
-    const requests = getRequests();
-    const reqIndex = requests.findIndex((r) => r.id === requestId);
-    if (reqIndex === -1) return null;
-
-    const targetReq = requests[reqIndex];
-    const updatedReq = {
-        ...targetReq,
-        status,
-        ...(optionalReason ? { reason: optionalReason } : {}),
-    };
-    requests[reqIndex] = updatedReq;
-    writeStorage(STORAGE_KEYS.REQUESTS, requests);
-
-    // If accepted, also automatically generate a notification for the student
-    if (status === "accepted" || status === "confirmed") {
-        addNotification({
-            type: "accepted",
-            title: "Request Accepted!",
-            message: `Your request for <strong>${targetReq.course}</strong> has been accepted by ${targetReq.tutorName || "your tutor"}.`,
-            tutorName: targetReq.tutorName,
-            tutorPhone: targetReq.tutorPhone,
-            course: targetReq.course,
-            sessionDetails: {
-                topic: targetReq.topic || `Session for ${targetReq.course}`,
-                format: targetReq.format || "in-person",
-                place: targetReq.place || "Library",
-                time: targetReq.when || "As scheduled",
-                type: targetReq.type || "1-on-1",
-                whatsappGroupLink: targetReq.whatsappGroupLink || "",
-            },
-        });
-    }
-
-    return updatedReq;
-}
-
-// -------------------------------------------------------------
-// Notifications Service
-// -------------------------------------------------------------
-/**
- * GET /api/notifications
- */
-export function getNotifications() {
-    return readStorage(STORAGE_KEYS.NOTIFICATIONS, DEFAULT_NOTIFICATIONS);
-}
-
-/**
- * POST /api/notifications
- */
-export function addNotification(notificationData) {
-    const notifications = getNotifications();
-    const created = {
-        id: `n_${Date.now()}`,
-        time: "Just now",
-        unread: true,
-        ...notificationData,
-    };
-    const updated = [created, ...notifications];
-    writeStorage(STORAGE_KEYS.NOTIFICATIONS, updated);
-
-    // Dispatch browser notification if permitted
-    if (
-        typeof window !== "undefined" &&
-        "Notification" in window &&
-        Notification.permission === "granted"
-    ) {
-        try {
-            if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-                navigator.serviceWorker.ready.then((reg) => {
-                    reg.showNotification(created.title, {
-                        body: created.message.replace(/<[^>]*>/g, ""),
-                        icon: "/favicon.svg",
-                        badge: "/favicon.svg",
-                        data: { url: "/notifications" },
-                    });
-                });
-            } else {
-                new Notification(created.title, {
-                    body: created.message.replace(/<[^>]*>/g, ""),
-                    icon: "/favicon.svg",
-                });
+// Device notification for notifications that arrived since the last refresh.
+function announceNew(next) {
+    const known = new Set(cache.notifications.map((n) => n.id));
+    if (!known.size || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    next
+        .filter((n) => n.unread && !known.has(n.id))
+        .slice(0, 3)
+        .forEach((n) => {
+            try {
+                navigator.serviceWorker?.ready.then((reg) => reg.showNotification(n.title, { body: n.message, icon: "/icon-192.png", badge: "/favicon.svg", data: { url: "/app/notifications" } }));
+            } catch {
+                /* ignore */
             }
-        } catch {
-            // Ignore background notification failure
-        }
-    }
-
-    return created;
+        });
 }
 
-/**
- * PATCH /api/notifications/:id/read
- */
-export function markNotificationAsRead(id) {
-    const notifications = getNotifications();
-    const updated = notifications.map((n) =>
-        n.id === id ? { ...n, unread: false } : n
-    );
-    writeStorage(STORAGE_KEYS.NOTIFICATIONS, updated);
+const tempId = (p) => `tmp_${p}_${Math.random().toString(36).slice(2)}`;
+
+// -------------------------------------------------------------
+// Reads
+// -------------------------------------------------------------
+export const getAvailability = () => cache.availability;
+export const getApplications = () => cache.applications;
+export const getCourses = () => cache.courses;
+export const getRequests = () => cache.requests;
+export const getIncomingRequests = () => cache.incoming;
+export const getNotifications = () => cache.notifications;
+
+// -------------------------------------------------------------
+// Tutor availability
+// -------------------------------------------------------------
+export function addAvailabilitySlot(slot) {
+    const temp = { id: tempId("slot"), ...slot };
+    set("availability", [...cache.availability, temp]);
+    api
+        .post("/availability/", { day: slot.day, start: slot.start, end: slot.end, type: slot.type, ...(slot.maxSpots ? { maxSpots: slot.maxSpots } : {}) })
+        .then((created) => set("availability", cache.availability.map((s) => (s.id === temp.id ? created : s))))
+        .catch((err) => {
+            set("availability", cache.availability.filter((s) => s.id !== temp.id));
+            fail(err, "Could not save that slot.");
+        });
+    return temp;
+}
+
+export function deleteAvailabilitySlot(id) {
+    const before = cache.availability;
+    set("availability", before.filter((s) => s.id !== id));
+    if (String(id).startsWith("tmp_")) return cache.availability;
+    api.delete(`/availability/${id}/`).catch((err) => {
+        fail(err, "Could not remove that slot.");
+        refresh("availability");
+    });
+    return cache.availability;
+}
+
+// -------------------------------------------------------------
+// Tutor applications (admin sees everyone's)
+// -------------------------------------------------------------
+export function addApplication(data) {
+    const temp = { id: tempId("app"), status: "pending", appliedOn: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }), ...data };
+    set("applications", [temp, ...cache.applications]);
+    api
+        .post("/applications/", { code: data.code, title: data.title, justification: data.justification })
+        .then((created) => set("applications", cache.applications.map((a) => (a.id === temp.id ? created : a))))
+        .catch((err) => {
+            set("applications", cache.applications.filter((a) => a.id !== temp.id));
+            fail(err, "Could not submit your application.");
+        });
+    return temp;
+}
+
+/** Admin review. The server rejects anyone who is not an admin. */
+export function updateApplicationStatus(id, status, reviewNote = "") {
+    const current = cache.applications.find((a) => a.id === id);
+    if (!current) return null;
+    const updated = { ...current, status, ...(reviewNote ? { reviewNote } : {}) };
+    set("applications", cache.applications.map((a) => (a.id === id ? updated : a)));
+    api
+        .patch(`/applications/${id}/review/`, { status, ...(reviewNote ? { reviewNote } : {}) })
+        .then((saved) => set("applications", cache.applications.map((a) => (a.id === id ? saved : a))))
+        .catch((err) => {
+            fail(err, "Could not save that review.");
+            refresh("applications");
+        });
     return updated;
 }
 
+export function deleteApplication(id) {
+    set("applications", cache.applications.filter((a) => a.id !== id));
+    api.delete(`/applications/${id}/`).catch((err) => {
+        fail(err, "Could not withdraw that application.");
+        refresh("applications");
+    });
+    return cache.applications;
+}
+
+// -------------------------------------------------------------
+// Courses (created only from an approved application; enforced by the server)
+// -------------------------------------------------------------
+export function addCourse(c) {
+    const temp = { id: tempId("course"), students: 0, sessions: 0, ...c };
+    set("courses", [temp, ...cache.courses]);
+    api
+        .post("/courses/", {
+            applicationId: c.applicationId,
+            description: c.description,
+            format: c.format,
+            place: c.place,
+            time: c.time,
+            type: c.type,
+            maxSpots: c.maxSpots,
+            whatsappGroupLink: c.whatsappGroupLink || "",
+        })
+        .then((created) => set("courses", cache.courses.map((x) => (x.id === temp.id ? created : x))))
+        .catch((err) => {
+            set("courses", cache.courses.filter((x) => x.id !== temp.id));
+            fail(err, "Could not publish that course.");
+        });
+    return temp;
+}
+
+export function deleteCourse(courseId) {
+    set("courses", cache.courses.filter((c) => c.id !== courseId));
+    api.delete(`/courses/${courseId}/`).catch((err) => {
+        fail(err, "Could not remove that course.");
+        refresh("courses");
+    });
+    return cache.courses;
+}
+
+// -------------------------------------------------------------
+// Session requests
+// -------------------------------------------------------------
 /**
- * POST /api/notifications/clear-all
+ * Sends a request for a slot. Resolves with the saved request, rejects with an ApiError.
+ * The caller shows its own optimistic state; the cache is refreshed from the server result.
  */
+export async function addRequest({ slotId, courseId, topic, message }) {
+    const created = await api.post("/requests/", {
+        slotId,
+        ...(courseId ? { courseId } : {}),
+        ...(topic ? { topic } : {}),
+        ...(message ? { message } : {}),
+    });
+    set("requests", [created, ...cache.requests]);
+    refresh("notifications");
+    return created;
+}
+
+export function updateRequestStatus(requestId, status, optionalReason = "") {
+    const find = (list) => list.find((r) => r.id === requestId);
+    const current = find(cache.incoming) || find(cache.requests);
+    if (!current) return null;
+    const updated = { ...current, status, ...(optionalReason ? { reason: optionalReason } : {}) };
+    const apply = (list) => list.map((r) => (r.id === requestId ? updated : r));
+    set("requests", apply(cache.requests));
+    set("incoming", apply(cache.incoming));
+    api
+        .patch(`/requests/${requestId}/status/`, { status: status === "confirmed" ? "accepted" : status, ...(optionalReason ? { reason: optionalReason } : {}) })
+        .then(() => Promise.all([refresh("requests"), refresh("incoming"), refresh("notifications")]))
+        .catch((err) => {
+            fail(err, "Could not update that request.");
+            refresh("requests");
+            refresh("incoming");
+        });
+    return updated;
+}
+
+// -------------------------------------------------------------
+// Notifications (created by the server)
+// -------------------------------------------------------------
+export function markNotificationAsRead(id) {
+    const updated = cache.notifications.map((n) => (n.id === id ? { ...n, unread: false } : n));
+    set("notifications", updated);
+    api.patch(`/notifications/${id}/read/`).catch(() => refresh("notifications"));
+    return updated;
+}
+
 export function clearAllNotifications() {
-    writeStorage(STORAGE_KEYS.NOTIFICATIONS, []);
+    set("notifications", []);
+    api.post("/notifications/clear/").catch(() => refresh("notifications"));
     return [];
 }

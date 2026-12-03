@@ -188,7 +188,9 @@ export default function SignIn() {
                                 )}
                             </button>
 
-                            {/* Quick Demo Sign-in */}
+                            {/* Quick Demo Sign-in: dev builds only; production never ships demo credentials */}
+                            {import.meta.env.DEV && (
+                            <>
                             <div className="flex flex-col gap-2 pt-2 border-t border-outline-variant/30 dark:border-white/10">
                                 <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant text-center dark:text-ink-3">
                                     Quick Demo Accounts
@@ -250,10 +252,12 @@ export default function SignIn() {
                                     </button>
                                 </div>
                             </div>
+                            </>
+                            )}
                         </form>
                     )}
 
-                    {activeTab === "signup" && (
+                    {import.meta.env.DEV && activeTab === "signup" && (
                         <button
                             type="button"
                             onClick={fillDemoData}

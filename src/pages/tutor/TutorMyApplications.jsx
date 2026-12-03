@@ -9,7 +9,7 @@ import EmptyState from "../../components/ui/EmptyState";
 import PageHeader from "../../components/ui/PageHeader";
 import { ListSkeleton } from "../../components/ui/Skeleton";
 import { toast } from "../../components/ui/Toast";
-import { getApplications, addApplication, getCourses, updateApplicationStatus, deleteApplication } from "../../lib/store";
+import { getApplications, addApplication, getCourses, deleteApplication } from "../../lib/store";
 import { useAuth } from "../../context/AuthContext";
 import { useLoader } from "../../lib/useLoader";
 
@@ -157,14 +157,6 @@ export default function TutorMyApplications() {
                     )}
                   </div>
 
-                  {/* DEV ONLY: stands in for the admin review screen */}
-                  {import.meta.env.DEV && app.status === "pending" && (
-                    <div className="flex flex-wrap items-center gap-2 border-t border-dashed border-line pt-3">
-                      <span className="text-sm text-ink-3">Dev only, simulate review:</span>
-                      <button type="button" onClick={() => updateApplicationStatus(app.id, "approved")} className="btn btn-secondary btn-sm">Approve</button>
-                      <button type="button" onClick={() => updateApplicationStatus(app.id, "rejected", "Rejected during review.")} className="btn btn-secondary btn-sm">Reject</button>
-                    </div>
-                  )}
                 </li>
               ))}
             </ul>

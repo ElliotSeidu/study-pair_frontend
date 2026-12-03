@@ -5,12 +5,12 @@ import AppLayout from "../components/layout/AppLayout";
 import TutorCard from "../components/TutorCard";
 import EmptyState from "../components/ui/EmptyState";
 import { TutorCardSkeleton } from "../components/ui/Skeleton";
-import { MOCK_TUTORS } from "../data/tutors";
+import { api } from "../lib/api";
 import { useTutorMode } from "../context/TutorModeContext";
 import { useLoader } from "../lib/useLoader";
 
 const LEVELS = ["100", "200", "300", "400"];
-const loadTutors = () => MOCK_TUTORS;
+const loadTutors = () => api.get("/tutors/");
 const GRID = "grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,19.5rem),1fr))]";
 
 export default function BrowseTutors() {

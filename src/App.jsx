@@ -37,7 +37,9 @@ function RootRedirect() {
     const isStandalone =
         window.matchMedia("(display-mode: standalone)").matches ||
         window.navigator.standalone === true;
-    const { isAuthenticated, user } = useAuth();
+    const { isAuthenticated, user, loading } = useAuth();
+
+    if (loading) return <div className="min-h-dvh" role="status" aria-label="Loading" />;
 
     if (isStandalone) {
         if (!isAuthenticated || !user) {

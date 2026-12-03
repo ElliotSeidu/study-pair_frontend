@@ -58,6 +58,7 @@ export default function TutorMyCourses() {
     await new Promise((r) => setTimeout(r, 400));
 
     addCourse({
+      applicationId: application.id,
       code: application.code,
       title: application.title,
       description: form.description?.trim() || "Peer tutoring session for this course.",

@@ -3,7 +3,7 @@
  * Handles offline caching, SPA navigation fallbacks, push notifications, and background notification clicks.
  */
 
-const CACHE_NAME = "studypair-cache-v3";
+const CACHE_NAME = "studypair-cache-v4";
 const ASSETS_TO_CACHE = [
   "/",
   "/index.html",
@@ -45,6 +45,10 @@ self.addEventListener("fetch", (event) => {
   }
 
   const url = new URL(event.request.url);
+  // Never touch the API or other origins: responses are private, per-user and must never sit in Cache Storage.
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) {
+    return;
+  }
   // Never intercept Vite dev server requests, source code modules, or dev endpoints
   if (
     url.pathname.startsWith("/src/") ||

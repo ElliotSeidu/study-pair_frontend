@@ -1,52 +1,67 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { ArrowLeft, Share2, Star, Users, Check, CalendarX, UserX, CalendarDays } from "lucide-react";
-import { MOCK_TUTORS } from "../data/tutors";
 import ThemeToggle from "../components/ThemeToggle";
 import BookingConfirmModal from "../components/BookingConfirmModal";
 import Avatar from "../components/ui/Avatar";
 import EmptyState from "../components/ui/EmptyState";
 import { Toaster, toast } from "../components/ui/Toast";
 import { addRequest } from "../lib/store";
-import { useAuth } from "../context/AuthContext";
+import { api } from "../lib/api";
+import { useLoader } from "../lib/useLoader";
+import { Skeleton } from "../components/ui/Skeleton";
 
 export default function TutorDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const tutor = MOCK_TUTORS.find((t) => t.id === id);
+  const load = useCallback(() => api.get(`/tutors/${id}/`), [id]);
+  const { status, data: tutor, error, reload } = useLoader(load);
   const [requestedSlots, setRequestedSlots] = useState(new Set());
   const [confirmedBooking, setConfirmedBooking] = useState(null);
 
-  if (!tutor) {
+  if (status === "loading") {
+    return (
+      <main id="main" className="mx-auto max-w-3xl space-y-4 p-4 pt-20" role="status" aria-live="polite">
+        <span className="sr-only">Loading tutor</span>
+        <Skeleton className="h-48 w-full" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-24 w-full" />
+      </main>
+    );
+  }
+
+  if (status === "error" || !tutor) {
+    const missing = error?.status === 404 || error?.status === 400;
     return (
       <main id="main" className="grid min-h-dvh place-items-center p-4">
-        <EmptyState icon={UserX} title="Tutor not found" body="This tutor may have been removed or the link is out of date." action={{ label: "Back to browse", to: "/app/tutors" }} />
+        <EmptyState
+          icon={UserX}
+          tone={missing ? "neutral" : "error"}
+          title={missing ? "Tutor not found" : "We could not load this tutor"}
+          body={missing ? "This tutor may have been removed or the link is out of date." : "Check your connection and try again."}
+          action={missing ? { label: "Back to browse", to: "/app/tutors" } : { label: "Try again", onClick: reload }}
+        />
       </main>
     );
   }
 
   const course = tutor.tags[0] || tutor.program;
 
-  // Optimistic: the slot flips to "Requested" immediately; the request is stored synchronously.
-  const handleBook = (day, slot) => {
+  // Optimistic: the slot flips to "Requested" immediately; if the server refuses, it flips back.
+  const handleBook = async (day, slot) => {
     setRequestedSlots((prev) => new Set(prev).add(slot.id));
     setConfirmedBooking({ type: slot.type, course, day, time: slot.time });
-    addRequest({
-      course,
-      when: `${day}, ${slot.time}`,
-      tutorName: tutor.name,
-      tutorPhone: tutor.phone || "0244123456",
-      tutorColor: tutor.avatarColor,
-      studentName: user?.fullName || "KNUST Student",
-      studentPhone: user?.phone || "0241234567",
-      type: slot.type,
-      status: "pending",
-      format: "in-person",
-      place: "KNUST Library Study Room",
-      topic: `Tutoring and revision session for ${course}`,
-      whatsappGroupLink: slot.type === "group" ? "https://chat.whatsapp.com/KNUSTStudyGroup" : "",
-    });
+    try {
+      await addRequest({ slotId: slot.id });
+    } catch (err) {
+      setRequestedSlots((prev) => {
+        const next = new Set(prev);
+        next.delete(slot.id);
+        return next;
+      });
+      setConfirmedBooking(null);
+      toast.error(err.message || "We could not send your request.");
+    }
   };
 
   const handleShare = async () => {
@@ -101,11 +116,15 @@ export default function TutorDetail() {
             <h1 id="tutor-name" className="text-h1 font-bold">{tutor.name}</h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-2">
               <span>{tutor.year}</span>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1 font-semibold text-ink">
-                <Star aria-hidden="true" className="fill-current text-warn" /> {tutor.rating}
-              </span>
-              <span>({tutor.reviewCount} reviews)</span>
+              {tutor.rating != null && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-ink">
+                    <Star aria-hidden="true" className="fill-current text-warn" /> <span className="tnum">{tutor.rating}</span>
+                  </span>
+                  <span className="tnum">({tutor.reviewCount} reviews)</span>
+                </>
+              )}
             </p>
             <p className="mt-4 max-w-[62ch] text-ink-2">{tutor.bio}</p>
             <ul className="mt-4 flex flex-wrap gap-2" aria-label="Courses taught">

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PublicLayout from "../components/layout/PublicLayout";
-import { MOCK_TUTORS } from "../data/tutors";
 import {
   Search, Users, ArrowRight, Mail, ShieldCheck, HeartHandshake, ChevronDown, GraduationCap,
   UserPlus, Send, ListChecks, BellRing, ClipboardList, BadgeCheck, BookPlus, Inbox, Smartphone,
@@ -55,9 +54,9 @@ const studentControls = [
   { icon: Mail, text: "Only KNUST email accounts can sign up." },
 ];
 
-// Course codes come from the tutor data the app ships with.
-// TODO(content): swap for live course data once an API exists.
-const exampleCourses = [...new Set(MOCK_TUTORS.flatMap((t) => t.tags))].sort();
+// Static examples: tutor data requires sign-in, so the public page cannot load real courses.
+// TODO(content): replace with a public course list endpoint if you want live data here.
+const exampleCourses = ["CHEM 101", "COE 157", "CSM 251", "CSM 253", "EE 205", "MATH 151", "MATH 153", "ME 159", "PHY 107"];
 
 const faqs = [
   ["Who can join StudyPair?", "Any KNUST student with an @st.knust.edu.gh email. You can browse tutors and send requests, and you can also apply to tutor."],
@@ -296,7 +295,7 @@ export default function Landing() {
         {/* Courses preview */}
         <section id="courses" aria-labelledby="courses-title" className="reveal">
           <h2 id="courses-title" className="text-h2 font-bold">Courses you can find help with</h2>
-          <p className="mt-2 text-ink-2">Example courses from the tutors currently listed. Sign in to see who teaches each one.</p>
+          <p className="mt-2 text-ink-2">Examples of courses students look for help with. Sign in to see which tutors teach what.</p>
           <ul className="snap-row mt-6" aria-label="Example courses">
             {exampleCourses.map((code) => (
               <li key={code}>

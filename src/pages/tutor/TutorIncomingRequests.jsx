@@ -8,12 +8,12 @@ import EmptyState from "../../components/ui/EmptyState";
 import PageHeader from "../../components/ui/PageHeader";
 import { ListSkeleton } from "../../components/ui/Skeleton";
 import { toast } from "../../components/ui/Toast";
-import { getRequests, updateRequestStatus } from "../../lib/store";
+import { getIncomingRequests, updateRequestStatus } from "../../lib/store";
 import { sendDeviceNotification } from "../../lib/notifications";
 import { useLoader } from "../../lib/useLoader";
 
 const isOpen = (r) => r.status === "pending" || r.status === "confirmed" || r.status === "accepted";
-const loadIncoming = () => getRequests().filter(isOpen);
+const loadIncoming = () => getIncomingRequests().filter(isOpen);
 
 export default function TutorIncomingRequests() {
   const { status, data: requests = [], reload, setData } = useLoader(loadIncoming);
@@ -23,7 +23,7 @@ export default function TutorIncomingRequests() {
 
   useEffect(() => {
     const handleStoreUpdate = (e) => {
-      if (!e.detail || e.detail.key === "studypair_requests_v2") {
+      if (!e.detail || e.detail.key === "studypair_incoming_v1") {
         refresh();
         setTick((t) => t + 1);
       }
