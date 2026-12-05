@@ -82,6 +82,7 @@ function startPolling() {
         refresh("notifications");
         refresh("incoming");
         refresh("requests");
+        refresh("applications");
     }, 30000);
 }
 

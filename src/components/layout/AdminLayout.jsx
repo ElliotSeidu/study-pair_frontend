@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { LayoutDashboard, Users, ClipboardCheck, ShieldAlert, Settings, ArrowLeft, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, ClipboardCheck, ShieldAlert, Settings, ArrowLeft, LogOut, Inbox } from "lucide-react";
 import ThemeToggle from "../ThemeToggle";
 import Logo from "../Logo";
 import SignOutConfirmModal from "../SignOutConfirmModal";
@@ -12,7 +12,7 @@ const ADMIN_NAV = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "users", label: "Users", icon: Users },
   { id: "applications", label: "Applications", icon: ClipboardCheck },
-  { id: "reports", label: "Reports", icon: ShieldAlert },
+  { id: "messages", label: "Messages", icon: Inbox },
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
@@ -20,7 +20,7 @@ const TAB_TITLES = {
   dashboard: "Dashboard overview",
   users: "User directory & management",
   applications: "Tutor applications",
-  reports: "Flagged reports & moderation",
+  messages: "Support messages",
   settings: "Platform configuration",
 };
 

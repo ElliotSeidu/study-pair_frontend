@@ -3,6 +3,8 @@ import { useForm } from "react-hook-form";
 import { Mail, MapPin, MessageCircle, Send, CheckCircle2, HelpCircle, Loader2 } from "lucide-react";
 import PublicLayout from "../components/layout/PublicLayout";
 import FormField from "../components/FormField";
+import { api } from "../lib/api";
+import { toast, Toaster } from "../components/ui/Toast";
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
@@ -10,14 +12,19 @@ export default function Contact() {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm();
 
   const onSubmit = async (data) => {
-    await new Promise((r) => setTimeout(r, 600));
-    console.log("Contact submission:", data);
-    setSubmitted(true);
-    reset();
+    try {
+      await api.post("/contact/", { name: data.name, email: data.email, subject: data.subject, message: data.message });
+      setSubmitted(true);
+      reset();
+    } catch (err) {
+      if (err.field) setError(err.field, { type: "server", message: err.message });
+      else toast.error(err.status === 429 ? "Too many messages. Please try again later." : err.message);
+    }
   };
 
   return (
@@ -99,7 +106,7 @@ export default function Contact() {
                 Frequently Asked
               </div>
               <p className="text-xs text-on-surface-variant dark:text-ink-2 leading-relaxed">
-                Tutor requests not answered within 48 hours are automatically refreshed. For urgent mid-semester review sessions, look for tutors with the "Open" availability badge.
+                For urgent mid-semester review sessions, look for tutors who show open slots.
               </p>
             </div>
           </div>
@@ -111,7 +118,7 @@ export default function Contact() {
                 Send a Message
               </h2>
               <p className="text-sm text-on-surface-variant dark:text-ink-2 mb-6">
-                Fill out this quick form and our campus coordinators will reply within 24 hours.
+                Fill out this quick form and a campus coordinator will get back to you.
               </p>
 
               {submitted ? (
@@ -121,7 +128,7 @@ export default function Contact() {
                   </div>
                   <h3 className="font-bold text-lg text-on-surface dark:text-white">Message Sent Successfully</h3>
                   <p className="mt-1 text-sm text-on-surface-variant dark:text-ink-2">
-                    Thank you for reaching out! We will review your message and get back to you shortly.
+                    Thank you for reaching out. Your message has been received.
                   </p>
                   <button
                     onClick={() => setSubmitted(false)}
@@ -209,6 +216,7 @@ export default function Contact() {
           </div>
         </div>
       </div>
+      <Toaster />
     </PublicLayout>
   );
 }
